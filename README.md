@@ -17,7 +17,7 @@ state back into Companion variables and button feedbacks.
 - **Audio:** Set volume (0–100 %), set mute, toggle mute.
 - **DSK:** Fade to Black / Restore from Black with configurable durations.
 - **Live feedbacks:** playing, blacked-out, transitioning, ready-to-play, muted, on-air clip, loaded playlist.
-- **Variables:** clip name, playlist name, timers (`mm:ss` / `hh:mm:ss`), volume, mute state, channel, and more.
+- **Variables:** clip name, playlist name, timers (`m:ss` / `h:mm:ss`), volume, mute state, lockout, next clip, and more.
 - **Preset pack** so a fresh install has useful buttons immediately.
 - **Bonjour auto-discovery** of `_foshow._tcp` instances on the LAN (optional).
 
@@ -75,22 +75,27 @@ See [companion/HELP.md](./companion/HELP.md) for the full reference.
 
 ## Variables
 
-| Variable                           | Type    | Description                        |
-| ---------------------------------- | ------- | ---------------------------------- |
-| `$(FoShow:is_playing)`             | 0/1     | Playback running                   |
-| `$(FoShow:is_blacked_out)`         | 0/1     | DSK overlay active                 |
-| `$(FoShow:is_transitioning)`       | 0/1     | Transition in progress             |
-| `$(FoShow:is_ready_to_play)`       | 0/1     | Clip cued and ready                |
-| `$(FoShow:is_muted)`               | 0/1     | Master audio muted                 |
-| `$(FoShow:master_volume)`          | 0–100   | Master volume as a percentage      |
-| `$(FoShow:current_item_index)`     | integer | 0-based index of the current item  |
-| `$(FoShow:current_clip_name)`      | string  | Filename of the current clip       |
-| `$(FoShow:current_playlist_name)`  | string  | Name of the loaded playlist        |
-| `$(FoShow:current_time)`           | mm:ss   | Playhead position                  |
-| `$(FoShow:duration)`               | mm:ss   | Current item duration              |
-| `$(FoShow:time_remaining)`         | mm:ss   | Time remaining in the current item |
-| `$(FoShow:time_remaining_seconds)` | float   | Time remaining in seconds (raw)    |
-| `$(FoShow:active_channel)`         | a/b     | Active A/B player channel          |
+| Variable                           | Type    | Description                                                          |
+| ---------------------------------- | ------- | -------------------------------------------------------------------- |
+| `$(FoShow:is_playing)`             | 0/1     | Playback running                                                     |
+| `$(FoShow:is_blacked_out)`         | 0/1     | DSK overlay active                                                   |
+| `$(FoShow:is_transitioning)`       | 0/1     | Transition in progress                                               |
+| `$(FoShow:is_ready_to_play)`       | 0/1     | Clip cued and ready                                                  |
+| `$(FoShow:is_muted)`               | 0/1     | Master audio muted                                                   |
+| `$(FoShow:master_volume)`          | 0–100   | Master volume as a percentage                                        |
+| `$(FoShow:current_item_index)`     | integer | 0-based index of the current item                                    |
+| `$(FoShow:current_clip_name)`      | string  | Filename of the current clip                                         |
+| `$(FoShow:current_playlist_name)`  | string  | Name of the loaded playlist                                          |
+| `$(FoShow:current_time)`           | m:ss    | Playhead position (h:mm:ss past an hour)                             |
+| `$(FoShow:duration)`               | m:ss    | Current item duration                                                |
+| `$(FoShow:time_remaining)`         | m:ss    | Time remaining in the current item                                   |
+| `$(FoShow:time_remaining_seconds)` | float   | Time remaining in seconds (raw)                                      |
+| `$(FoShow:active_channel)`         | a/b     | Active A/B player channel                                            |
+| `$(FoShow:next_clip_name)`         | string  | Clip FoShow will advance to (empty at end of a non-looping playlist) |
+| `$(FoShow:next_item_index)`        | integer | 0-based index of the next item, -1 if none                           |
+| `$(FoShow:current_end_action)`     | string  | `advance`, `loopItem`, `holdLastFrame` or `fadeToBlack`              |
+| `$(FoShow:is_locked)`              | 0/1     | Lockout engaged                                                      |
+| `$(FoShow:playlist_loops)`         | 0/1     | Current playlist loops                                               |
 
 ## Connection states
 

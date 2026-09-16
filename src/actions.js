@@ -208,10 +208,9 @@ module.exports = function UpdateActions(self) {
 					tooltip: 'Case-insensitive; a unique prefix is enough.',
 				},
 			],
-			callback: async (event, context) => {
-				const name = await context.parseVariablesInString(String(event.options.name ?? ''))
-				return self.doAction((api) => api.loadPlaylistByName(name))
-			},
+			// Companion resolves $(var) references in useVariables fields before the
+			// callback runs (module-base 2.x removed context.parseVariablesInString).
+			callback: (event) => self.doAction((api) => api.loadPlaylistByName(String(event.options.name ?? '').trim())),
 		},
 
 		nextPlaylist: {
