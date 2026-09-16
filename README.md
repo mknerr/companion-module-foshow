@@ -129,9 +129,17 @@ The module is plain JavaScript, one file per concern:
 
 ## Screenshots
 
-> _TODO: add screenshots of the connection config, the preset pack, and an example button page._
->
-> Suggested shots: `docs/config.png`, `docs/presets.png`, `docs/buttons.png`.
+**Connection settings** — host, port, API token and optional Bonjour discovery:
+
+![Connection configuration](docs/config.png)
+
+**Preset pack** — drag any of these onto a button; feedbacks light live (here FoShow is playing, so the Play/Pause toggle and Now Playing are green):
+
+![Preset pack](docs/presets.png)
+
+**Example page** built entirely from the presets, with the countdown and Next Up buttons tracking the running clip:
+
+![Example button page](docs/buttons.png)
 
 ## License
 
