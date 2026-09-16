@@ -74,6 +74,9 @@ class FoShowApi {
 		if (res.status === 401) {
 			throw new FoShowApiError('Unauthorized — check the FoShow API token', 401)
 		}
+		if (res.status === 423) {
+			throw new FoShowApiError('FoShow is in lockout mode — clear it before sending commands', 423)
+		}
 		if (!res.ok) {
 			throw new FoShowApiError(`FoShow returned HTTP ${res.status} for ${method} ${path}`, res.status)
 		}
@@ -193,6 +196,54 @@ class FoShowApi {
 	/** POST /playlists/<uuid>/load — switch the current playlist. */
 	loadPlaylist(uuid) {
 		return this.request(`/playlists/${encodeURIComponent(uuid)}/load`, { method: 'POST' })
+	}
+
+	// --- Playlist-level control (FoShow API additions, 2026-09) --------------
+
+	/** POST /playlist/byName — switch playlists by name (case-insensitive, unique prefix ok). */
+	loadPlaylistByName(name) {
+		return this.request('/playlist/byName', { method: 'POST', body: { name } })
+	}
+
+	/** POST /playlist/next — step to the next playlist in the show (no wrap). */
+	nextPlaylist() {
+		return this.request('/playlist/next', { method: 'POST' })
+	}
+
+	/** POST /playlist/previous — step to the previous playlist in the show (no wrap). */
+	previousPlaylist() {
+		return this.request('/playlist/previous', { method: 'POST' })
+	}
+
+	/**
+	 * POST /playlist/loop — set the current playlist's loop flag.
+	 * @param {boolean|undefined} value - omit to toggle
+	 */
+	setPlaylistLoop(value) {
+		const body = value === undefined ? {} : { value }
+		return this.request('/playlist/loop', { method: 'POST', body })
+	}
+
+	/** POST /cue/byName — cue an item by file name (case-insensitive, extension optional, unique prefix ok). */
+	cueByName(name) {
+		return this.request('/cue/byName', { method: 'POST', body: { name } })
+	}
+
+	/** POST /cue/byId — cue an item by its stable UUID (survives reordering). */
+	cueById(id) {
+		return this.request('/cue/byId', { method: 'POST', body: { id } })
+	}
+
+	// --- Lockout ------------------------------------------------------------
+
+	/**
+	 * POST /lockout — refuse every state-changing command until cleared.
+	 * FoShow answers 423 to anything else while locked.
+	 * @param {boolean|undefined} value - omit to toggle
+	 */
+	setLockout(value) {
+		const body = value === undefined ? {} : { value }
+		return this.request('/lockout', { method: 'POST', body })
 	}
 }
 

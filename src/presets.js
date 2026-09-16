@@ -92,6 +92,52 @@ module.exports = function UpdatePresets(self) {
 		vol75: actionButton('Volume 75%', 'Vol\\n75%', 'setVolume', { volume: 75 }),
 		vol50: actionButton('Volume 50%', 'Vol\\n50%', 'setVolume', { volume: 50 }),
 		vol0: actionButton('Volume 0% (silence)', 'Vol\\n0%', 'setVolume', { volume: 0 }),
+
+		// --- Playlist ----------------------------------------------------------
+
+		nextPlaylist: actionButton('Next Playlist', 'Playlist\\n▶', 'nextPlaylist'),
+		previousPlaylist: actionButton('Previous Playlist', '◀\\nPlaylist', 'previousPlaylist'),
+
+		playlistLoop: actionButton(
+			'Playlist Loop toggle',
+			'Loop',
+			'setPlaylistLoop',
+			{ mode: 'toggle' },
+			{
+				feedbacks: [{ feedbackId: 'playlistLoops', options: {}, style: { bgcolor: GREEN, color: WHITE } }],
+			},
+		),
+
+		nextUp: {
+			type: 'simple',
+			name: 'Next Up (text)',
+			style: {
+				text: 'Next:\\n$(FoShow:next_clip_name)\\nin $(FoShow:time_remaining)',
+				size: 'auto',
+				color: WHITE,
+				bgcolor: BLACK,
+			},
+			steps: [{ down: [], up: [] }],
+			feedbacks: [
+				{
+					feedbackId: 'timeRemainingBelow',
+					options: { seconds: 10, onlyWhilePlaying: true },
+					style: { bgcolor: RED, color: WHITE },
+				},
+			],
+		},
+
+		// --- Safety ------------------------------------------------------------
+
+		lockout: actionButton(
+			'Lockout toggle',
+			'LOCK',
+			'setLockout',
+			{ mode: 'toggle' },
+			{
+				feedbacks: [{ feedbackId: 'isLocked', options: {}, style: { bgcolor: RED, color: WHITE } }],
+			},
+		),
 	}
 
 	const structure = [
@@ -104,6 +150,16 @@ module.exports = function UpdatePresets(self) {
 			id: 'audio',
 			name: 'Audio',
 			definitions: ['toggleMute', 'volFull', 'vol75', 'vol50', 'vol0'],
+		},
+		{
+			id: 'playlist',
+			name: 'Playlist',
+			definitions: ['nextPlaylist', 'previousPlaylist', 'playlistLoop', 'nextUp'],
+		},
+		{
+			id: 'safety',
+			name: 'Safety',
+			definitions: ['lockout'],
 		},
 	]
 

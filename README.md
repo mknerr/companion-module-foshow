@@ -10,7 +10,10 @@ state back into Companion variables and button feedbacks.
 
 - **Transport:** Play, Pause, Play/Pause toggle, Stop, Next, Previous, Jump to In/Out-point, Seek.
 - **Cueing:** Cue any clip from a dropdown that stays in sync with the current playlist.
-- **Playlists:** Switch between playlists from a dropdown of everything FoShow knows about.
+- **Playlists:** Switch between playlists from a dropdown of everything FoShow knows about, by name, or step Next/Previous; toggle loop.
+- **Reorder-proof cueing:** Cue Clip by Name matches on file name so buttons survive playlist edits.
+- **Countdown:** `next_clip_name` + `time_remaining` variables and a "time remaining is below" feedback for hand-off warnings.
+- **Lockout:** engage FoShow's lockout mode from a button; feedback lights red while it is on.
 - **Audio:** Set volume (0–100 %), set mute, toggle mute.
 - **DSK:** Fade to Black / Restore from Black with configurable durations.
 - **Live feedbacks:** playing, blacked-out, transitioning, ready-to-play, muted, on-air clip, loaded playlist.
@@ -30,36 +33,45 @@ See [companion/HELP.md](./companion/HELP.md) for the full reference.
 
 ## Actions
 
-| Action             | Options             | Description                             |
-| ------------------ | ------------------- | --------------------------------------- |
-| Play               | —                   | Start playback                          |
-| Pause              | —                   | Pause playback                          |
-| Play/Pause Toggle  | —                   | Toggle between play and pause           |
-| Stop               | —                   | Stop and reset to beginning             |
-| Next item          | —                   | Jump to the next item in the playlist   |
-| Previous item      | —                   | Jump to the previous item               |
-| Jump to In-point   | —                   | Seek to the current item's in-point     |
-| Jump to Out-point  | —                   | Seek to the current item's out-point    |
-| Cue Clip           | Clip (dropdown)     | Load a specific clip by position        |
-| Seek               | Position (seconds)  | Seek to an absolute time                |
-| Set Volume         | Volume 0–100 %      | Set master output volume                |
-| Set Mute           | Muted on/off        | Set mute state explicitly               |
-| Toggle Mute        | —                   | Toggle mute on/off                      |
-| Fade to Black      | Duration (s)        | Fade output to black (default 1.0 s)    |
-| Restore from Black | Duration (s)        | Clear the black overlay (default 0.5 s) |
-| Switch Playlist    | Playlist (dropdown) | Load a different playlist               |
+| Action                  | Options                    | Description                                   |
+| ----------------------- | -------------------------- | --------------------------------------------- |
+| Play                    | —                          | Start playback                                |
+| Pause                   | —                          | Pause playback                                |
+| Play/Pause Toggle       | —                          | Toggle between play and pause                 |
+| Stop                    | —                          | Stop and reset to beginning                   |
+| Next item               | —                          | Jump to the next item in the playlist         |
+| Previous item           | —                          | Jump to the previous item                     |
+| Jump to In-point        | —                          | Seek to the current item's in-point           |
+| Jump to Out-point       | —                          | Seek to the current item's out-point          |
+| Cue Clip                | Clip (dropdown)            | Load a specific clip by position              |
+| Seek                    | Position (seconds)         | Seek to an absolute time                      |
+| Set Volume              | Volume 0–100 %             | Set master output volume                      |
+| Set Mute                | Muted on/off               | Set mute state explicitly                     |
+| Toggle Mute             | —                          | Toggle mute on/off                            |
+| Fade to Black           | Duration (s)               | Fade output to black (default 1.0 s)          |
+| Restore from Black      | Duration (s)               | Clear the black overlay (default 0.5 s)       |
+| Switch Playlist         | Playlist (dropdown)        | Load a different playlist                     |
+| Switch Playlist by Name | Name (text, variables ok)  | Load a playlist by name (unique prefix ok)    |
+| Next Playlist           | —                          | Step to the next playlist (no wrap)           |
+| Previous Playlist       | —                          | Step to the previous playlist (no wrap)       |
+| Playlist Loop           | Toggle / On / Off          | Set the current playlist's loop flag          |
+| Cue Clip by Name        | Clip (dropdown, custom ok) | Cue by file name; survives reordering         |
+| Lockout                 | Toggle / On / Off          | FoShow refuses all playback commands while on |
 
 ## Feedbacks
 
-| Feedback                 | Description                                    |
-| ------------------------ | ---------------------------------------------- |
-| Playback is running      | True while FoShow is playing                   |
-| Output is faded to black | True while the DSK overlay is active           |
-| Transition in progress   | True during a crossfade                        |
-| Ready to play            | True when a clip is cued and ready             |
-| Audio is muted           | True while master audio is muted               |
-| Clip is on-air           | True when the item at a given index is current |
-| Playlist is loaded       | True when the selected playlist is active      |
+| Feedback                 | Description                                                         |
+| ------------------------ | ------------------------------------------------------------------- |
+| Playback is running      | True while FoShow is playing                                        |
+| Output is faded to black | True while the DSK overlay is active                                |
+| Transition in progress   | True during a crossfade                                             |
+| Ready to play            | True when a clip is cued and ready                                  |
+| Audio is muted           | True while master audio is muted                                    |
+| Clip is on-air           | True when the item at a given index is current                      |
+| Playlist is loaded       | True when the selected playlist is active                           |
+| Lockout is on            | True while FoShow is in lockout mode                                |
+| Playlist loop is on      | True when the current playlist loops                                |
+| Time remaining is below  | True with fewer than N seconds left (optionally only while playing) |
 
 ## Variables
 

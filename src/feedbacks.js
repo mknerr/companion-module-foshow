@@ -49,6 +49,54 @@ module.exports = function UpdateFeedbacks(self) {
 			callback: () => self.lastStatus?.isReadyToPlay === true,
 		},
 
+		isLocked: {
+			name: 'Lockout is on',
+			type: 'boolean',
+			description: 'True while FoShow is refusing transport/cue/audio/DSK commands. Red by default.',
+			defaultStyle: { bgcolor: COLOR_RED, color: COLOR_WHITE },
+			options: [],
+			callback: () => self.lastStatus?.isLocked === true,
+		},
+
+		playlistLoops: {
+			name: 'Playlist loop is on',
+			type: 'boolean',
+			description: 'True when the current playlist is set to loop.',
+			defaultStyle: { bgcolor: COLOR_GREEN, color: COLOR_WHITE },
+			options: [],
+			callback: () => self.lastStatus?.currentPlaylist?.loops === true,
+		},
+
+		timeRemainingBelow: {
+			name: 'Time remaining is below',
+			type: 'boolean',
+			description:
+				'True while playing and the current clip has fewer than N seconds left. Use it to flash a warning as the hand-off approaches.',
+			defaultStyle: { bgcolor: COLOR_RED, color: COLOR_WHITE },
+			options: [
+				{
+					id: 'seconds',
+					type: 'number',
+					label: 'Seconds',
+					default: 10,
+					min: 1,
+					max: 3600,
+				},
+				{
+					id: 'onlyWhilePlaying',
+					type: 'checkbox',
+					label: 'Only while playing',
+					default: true,
+				},
+			],
+			callback: (feedback) => {
+				const s = self.lastStatus
+				if (!s) return false
+				if (feedback.options.onlyWhilePlaying && !s.isPlaying) return false
+				return typeof s.timeRemaining === 'number' && s.timeRemaining < Number(feedback.options.seconds)
+			},
+		},
+
 		isMuted: {
 			name: 'Audio is muted',
 			type: 'boolean',

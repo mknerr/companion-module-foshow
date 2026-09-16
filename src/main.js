@@ -12,6 +12,20 @@ const DEFAULT_POLL_INTERVAL = 250
 const MAX_BACKOFF = 5000
 const PLAYLIST_REFRESH_MS = 3000
 
+/** Every feedback id — all of them read from lastStatus, so all re-evaluate per poll. */
+const ALL_FEEDBACKS = [
+	'isPlaying',
+	'isBlackedOut',
+	'isTransitioning',
+	'isMuted',
+	'isReadyToPlay',
+	'isLocked',
+	'playlistLoops',
+	'timeRemainingBelow',
+	'isCurrentClip',
+	'isCurrentPlaylist',
+]
+
 class FoShowInstance extends InstanceBase {
 	constructor(internal) {
 		super(internal)
@@ -240,36 +254,24 @@ class FoShowInstance extends InstanceBase {
 			this.updateFeedbacks()
 		}
 
-		this.checkFeedbacks(
-			'isPlaying',
-			'isBlackedOut',
-			'isTransitioning',
-			'isMuted',
-			'isReadyToPlay',
-			'isCurrentClip',
-			'isCurrentPlaylist',
-		)
+		this.checkFeedbacks(...ALL_FEEDBACKS)
 	}
 
 	onPollFailure(err) {
 		this.lastStatus = null
 		this.setVariableValues(buildVariableValues(null))
 		this.handleApiError(err)
-		this.checkFeedbacks(
-			'isPlaying',
-			'isBlackedOut',
-			'isTransitioning',
-			'isMuted',
-			'isReadyToPlay',
-			'isCurrentClip',
-			'isCurrentPlaylist',
-		)
+		this.checkFeedbacks(...ALL_FEEDBACKS)
 	}
 
 	/** Map an API error onto a Companion connection state. */
 	handleApiError(err) {
 		if (err && err.status === 401) {
 			this.setConnectionStatus(InstanceStatus.BadConfig, 'Invalid API token (401)')
+		} else if (err && err.status === 423) {
+			// Lockout is a deliberate operator state, not a connection problem —
+			// leave the connection green and let the log line explain.
+			return
 		} else {
 			this.setConnectionStatus(InstanceStatus.ConnectionFailure, err?.message ?? 'Connection failed')
 		}
@@ -298,6 +300,13 @@ class FoShowInstance extends InstanceBase {
 			id: i.order,
 			label: `${String(i.order + 1).padStart(2, '0')} — ${i.fileName}`,
 		}))
+	}
+
+	/** Clip choices keyed by file name, for the reorder-proof Cue Clip by Name action. */
+	getClipNameChoices() {
+		const items = this.lastStatus?.currentPlaylist?.items ?? []
+		if (!items.length) return [{ id: '', label: '(no clips loaded)' }]
+		return items.map((i) => ({ id: i.fileName, label: i.fileName }))
 	}
 
 	getPlaylistChoices() {

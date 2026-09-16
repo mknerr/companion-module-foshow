@@ -39,6 +39,7 @@ function formatTime(totalSeconds) {
 function currentClipName(status) {
 	const items = status?.currentPlaylist?.items
 	if (!Array.isArray(items)) return ''
+	if (typeof status.currentItemFileName === 'string') return status.currentItemFileName
 	const item = items.find((i) => i.order === status.currentItemIndex) ?? items[status.currentItemIndex]
 	return item?.fileName ?? ''
 }
@@ -58,6 +59,8 @@ function buildVariableValues(status) {
 			is_transitioning: 0,
 			is_muted: 0,
 			is_ready_to_play: 0,
+			is_locked: 0,
+			playlist_loops: 0,
 			master_volume: 100,
 			current_item_index: 0,
 			current_clip_name: '',
@@ -66,6 +69,9 @@ function buildVariableValues(status) {
 			duration: '00:00',
 			time_remaining: '00:00',
 			time_remaining_seconds: 0,
+			next_clip_name: '',
+			next_item_index: -1,
+			current_end_action: '',
 			active_channel: '',
 		}
 	}
@@ -76,6 +82,8 @@ function buildVariableValues(status) {
 		is_transitioning: status.isTransitioning ? 1 : 0,
 		is_muted: status.isMuted ? 1 : 0,
 		is_ready_to_play: status.isReadyToPlay ? 1 : 0,
+		is_locked: status.isLocked ? 1 : 0,
+		playlist_loops: status.currentPlaylist?.loops ? 1 : 0,
 		master_volume: Math.round((status.masterVolume ?? 1) * 100),
 		current_item_index: status.currentItemIndex ?? 0,
 		current_clip_name: currentClipName(status),
@@ -84,6 +92,9 @@ function buildVariableValues(status) {
 		duration: formatTime(status.duration),
 		time_remaining: formatTime(status.timeRemaining),
 		time_remaining_seconds: status.timeRemaining ?? 0,
+		next_clip_name: status.nextItemFileName ?? '',
+		next_item_index: typeof status.nextItemIndex === 'number' ? status.nextItemIndex : -1,
+		current_end_action: status.currentEndAction ?? '',
 		active_channel: status.activeChannel ?? '',
 	}
 }
@@ -95,6 +106,8 @@ module.exports = function UpdateVariableDefinitions(self) {
 		is_transitioning: { name: 'Transitioning (0/1)' },
 		is_muted: { name: 'Muted (0/1)' },
 		is_ready_to_play: { name: 'Ready to play (0/1)' },
+		is_locked: { name: 'Lockout on (0/1)' },
+		playlist_loops: { name: 'Playlist loops (0/1)' },
 		master_volume: { name: 'Master volume (0–100)' },
 		current_item_index: { name: 'Current item index (0-based)' },
 		current_clip_name: { name: 'Current clip filename' },
@@ -103,6 +116,9 @@ module.exports = function UpdateVariableDefinitions(self) {
 		duration: { name: 'Current item duration (mm:ss)' },
 		time_remaining: { name: 'Time remaining (mm:ss)' },
 		time_remaining_seconds: { name: 'Time remaining (raw seconds)' },
+		next_clip_name: { name: 'Next clip filename (empty at end of playlist)' },
+		next_item_index: { name: 'Next item index (0-based, -1 if none)' },
+		current_end_action: { name: 'Current clip end action (advance/loopItem/holdLastFrame/fadeToBlack)' },
 		active_channel: { name: 'Active channel (a/b)' },
 	})
 }

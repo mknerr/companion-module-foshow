@@ -11,6 +11,7 @@
 
 module.exports = function UpdateActions(self) {
 	const clipChoices = self.getClipChoices()
+	const nameChoices = self.getClipNameChoices()
 	const playlistChoices = self.getPlaylistChoices()
 
 	self.setActionDefinitions({
@@ -60,6 +61,23 @@ module.exports = function UpdateActions(self) {
 			name: 'Jump to Out-point',
 			options: [],
 			callback: () => self.doAction((api) => api.jumpToOut()),
+		},
+
+		cueByName: {
+			name: 'Cue Clip by Name',
+			options: [
+				{
+					id: 'name',
+					type: 'dropdown',
+					label: 'Clip',
+					default: nameChoices[0]?.id ?? '',
+					choices: nameChoices,
+					allowCustom: true,
+					tooltip:
+						'Matched by file name, case-insensitive; the extension is optional and a unique prefix is enough. Survives reordering, unlike Cue Clip.',
+				},
+			],
+			callback: (event) => self.doAction((api) => api.cueByName(String(event.options.name))),
 		},
 
 		cue: {
@@ -177,5 +195,80 @@ module.exports = function UpdateActions(self) {
 			],
 			callback: (event) => self.doAction((api) => api.loadPlaylist(String(event.options.playlist))),
 		},
+
+		switchPlaylistByName: {
+			name: 'Switch Playlist by Name',
+			options: [
+				{
+					id: 'name',
+					type: 'textinput',
+					label: 'Playlist name',
+					default: '',
+					useVariables: true,
+					tooltip: 'Case-insensitive; a unique prefix is enough.',
+				},
+			],
+			callback: async (event, context) => {
+				const name = await context.parseVariablesInString(String(event.options.name ?? ''))
+				return self.doAction((api) => api.loadPlaylistByName(name))
+			},
+		},
+
+		nextPlaylist: {
+			name: 'Next Playlist',
+			options: [],
+			callback: () => self.doAction((api) => api.nextPlaylist()),
+		},
+
+		previousPlaylist: {
+			name: 'Previous Playlist',
+			options: [],
+			callback: () => self.doAction((api) => api.previousPlaylist()),
+		},
+
+		setPlaylistLoop: {
+			name: 'Playlist Loop',
+			options: [
+				{
+					id: 'mode',
+					type: 'dropdown',
+					label: 'Loop',
+					default: 'toggle',
+					choices: [
+						{ id: 'toggle', label: 'Toggle' },
+						{ id: 'on', label: 'On' },
+						{ id: 'off', label: 'Off' },
+					],
+				},
+			],
+			callback: (event) => self.doAction((api) => api.setPlaylistLoop(modeToValue(event.options.mode))),
+		},
+
+		setLockout: {
+			name: 'Lockout',
+			options: [
+				{
+					id: 'mode',
+					type: 'dropdown',
+					label: 'Lockout',
+					default: 'toggle',
+					choices: [
+						{ id: 'toggle', label: 'Toggle' },
+						{ id: 'on', label: 'On' },
+						{ id: 'off', label: 'Off' },
+					],
+					tooltip:
+						'While locked, FoShow ignores every transport, cue, audio and DSK command (keyboard and remote) until unlocked.',
+				},
+			],
+			callback: (event) => self.doAction((api) => api.setLockout(modeToValue(event.options.mode))),
+		},
 	})
+}
+
+/** 'on' → true, 'off' → false, anything else → undefined (toggle). */
+function modeToValue(mode) {
+	if (mode === 'on') return true
+	if (mode === 'off') return false
+	return undefined
 }
