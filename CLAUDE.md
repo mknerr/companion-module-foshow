@@ -12,7 +12,7 @@ feedbacks, presets, and the connection/config layer. Yarn-managed.
 ## The app side
 
 FoShow itself is a macOS app built in Xcode at
-`~/Documents/xcode/VideoPlayout` (project/target still named `VideoPlayout`).
+`~/Developer/fo-show` (project/target still named `VideoPlayout`).
 Its `VideoPlayout/Network/RemoteControlManager.swift` defines the HTTP `/api/v1`
 and OSC surfaces this module drives — that file is the source of truth when
 `src/api.js` and the app disagree.
