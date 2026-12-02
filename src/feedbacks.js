@@ -6,10 +6,12 @@
 const { combineRgb } = require('@companion-module/base')
 
 const COLOR_WHITE = combineRgb(255, 255, 255)
-const COLOR_BLACK = combineRgb(0, 0, 0)
-const COLOR_GREEN = combineRgb(0, 153, 51)
-const COLOR_RED = combineRgb(204, 0, 0)
-const COLOR_AMBER = combineRgb(230, 153, 0)
+const COLOR_READY = combineRgb(78, 207, 107)
+// The site's signals: on air red, ready green, warning amber (foshow.app tokens).
+const COLOR_ONAIR = combineRgb(204, 40, 39)
+const COLOR_WARN = combineRgb(255, 163, 50)
+const COLOR_INK = combineRgb(243, 243, 246)
+const COLOR_MARK = combineRgb(13, 13, 15)
 
 module.exports = function UpdateFeedbacks(self) {
 	self.setFeedbackDefinitions({
@@ -17,7 +19,7 @@ module.exports = function UpdateFeedbacks(self) {
 			name: 'Playback is running',
 			type: 'boolean',
 			description: 'True while FoShow is playing. Ideal for a Play/Pause button highlight.',
-			defaultStyle: { bgcolor: COLOR_GREEN, color: COLOR_WHITE },
+			defaultStyle: { bgcolor: COLOR_ONAIR, color: COLOR_WHITE },
 			options: [],
 			callback: () => self.lastStatus?.isPlaying === true,
 		},
@@ -25,8 +27,8 @@ module.exports = function UpdateFeedbacks(self) {
 		isBlackedOut: {
 			name: 'Output is faded to black',
 			type: 'boolean',
-			description: 'True while the DSK is faded to black. Turns the button red by default.',
-			defaultStyle: { bgcolor: COLOR_RED, color: COLOR_WHITE },
+			description: 'True while the DSK is faded to black. Turns the button amber by default.',
+			defaultStyle: { bgcolor: COLOR_WARN, color: COLOR_MARK },
 			options: [],
 			callback: () => self.lastStatus?.isBlackedOut === true,
 		},
@@ -35,7 +37,7 @@ module.exports = function UpdateFeedbacks(self) {
 			name: 'Transition in progress',
 			type: 'boolean',
 			description: 'True during a crossfade/transition.',
-			defaultStyle: { bgcolor: COLOR_AMBER, color: COLOR_BLACK },
+			defaultStyle: { bgcolor: COLOR_WARN, color: COLOR_MARK },
 			options: [],
 			callback: () => self.lastStatus?.isTransitioning === true,
 		},
@@ -44,7 +46,7 @@ module.exports = function UpdateFeedbacks(self) {
 			name: 'Ready to play',
 			type: 'boolean',
 			description: 'True when FoShow has a clip cued and ready to start playing.',
-			defaultStyle: { bgcolor: COLOR_GREEN, color: COLOR_WHITE },
+			defaultStyle: { bgcolor: COLOR_READY, color: COLOR_MARK },
 			options: [],
 			callback: () => self.lastStatus?.isReadyToPlay === true,
 		},
@@ -52,8 +54,8 @@ module.exports = function UpdateFeedbacks(self) {
 		isLocked: {
 			name: 'Lockout is on',
 			type: 'boolean',
-			description: 'True while FoShow is refusing transport/cue/audio/DSK commands. Red by default.',
-			defaultStyle: { bgcolor: COLOR_RED, color: COLOR_WHITE },
+			description: 'True while FoShow is refusing transport/cue/audio/DSK commands. Amber by default.',
+			defaultStyle: { bgcolor: COLOR_WARN, color: COLOR_MARK },
 			options: [],
 			callback: () => self.lastStatus?.isLocked === true,
 		},
@@ -62,7 +64,7 @@ module.exports = function UpdateFeedbacks(self) {
 			name: 'Playlist loop is on',
 			type: 'boolean',
 			description: 'True when the current playlist is set to loop.',
-			defaultStyle: { bgcolor: COLOR_GREEN, color: COLOR_WHITE },
+			defaultStyle: { bgcolor: COLOR_INK, color: COLOR_MARK },
 			options: [],
 			callback: () => self.lastStatus?.currentPlaylist?.loops === true,
 		},
@@ -72,7 +74,7 @@ module.exports = function UpdateFeedbacks(self) {
 			type: 'boolean',
 			description:
 				'True while playing and the current clip has fewer than N seconds left. Use it to flash a warning as the hand-off approaches.',
-			defaultStyle: { bgcolor: COLOR_RED, color: COLOR_WHITE },
+			defaultStyle: { bgcolor: COLOR_ONAIR, color: COLOR_WHITE },
 			options: [
 				{
 					id: 'seconds',
@@ -101,7 +103,7 @@ module.exports = function UpdateFeedbacks(self) {
 			name: 'Audio is muted',
 			type: 'boolean',
 			description: 'True while master audio is muted.',
-			defaultStyle: { bgcolor: COLOR_AMBER, color: COLOR_BLACK },
+			defaultStyle: { bgcolor: COLOR_WARN, color: COLOR_MARK },
 			options: [],
 			callback: () => self.lastStatus?.isMuted === true,
 		},
@@ -110,7 +112,7 @@ module.exports = function UpdateFeedbacks(self) {
 			name: 'Clip is on-air',
 			type: 'boolean',
 			description: 'True when the item at the given index is the current (on-air) item.',
-			defaultStyle: { bgcolor: COLOR_GREEN, color: COLOR_WHITE },
+			defaultStyle: { bgcolor: COLOR_ONAIR, color: COLOR_WHITE },
 			options: [
 				{
 					id: 'index',
@@ -128,7 +130,7 @@ module.exports = function UpdateFeedbacks(self) {
 			name: 'Playlist is loaded',
 			type: 'boolean',
 			description: 'True when the selected playlist is the current playlist.',
-			defaultStyle: { bgcolor: COLOR_GREEN, color: COLOR_WHITE },
+			defaultStyle: { bgcolor: COLOR_INK, color: COLOR_MARK },
 			options: [
 				{
 					id: 'playlist',

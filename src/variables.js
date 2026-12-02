@@ -45,6 +45,55 @@ function currentClipName(status) {
 }
 
 /**
+ * The current playlist's items in running order.
+ * @param {object|null} status
+ * @returns {object[]}
+ */
+function orderedItems(status) {
+	const items = status?.currentPlaylist?.items
+	if (!Array.isArray(items)) return []
+	return [...items].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+}
+
+/** Round to one decimal place, so variables don't churn on sub-frame jitter. */
+function round1(n) {
+	return Math.round(Number(n) * 10) / 10
+}
+
+/**
+ * Timing derived from a status snapshot: clip progress, and the time left in
+ * the playlist up to its last item.
+ *
+ * `currentTime` and `timeRemaining` are both measured inside the clip's in and
+ * out points, so their sum is the trimmed length of the clip.
+ *
+ * @param {object} status
+ */
+function timing(status) {
+	const elapsed = Math.max(0, Number(status.currentTime) || 0)
+	const remaining = Math.max(0, Number(status.timeRemaining) || 0)
+	const length = elapsed + remaining
+	const items = orderedItems(status)
+	const current = status.currentItemIndex ?? 0
+	const after = items
+		.filter((i) => (i.order ?? 0) > current)
+		.reduce((sum, i) => sum + Math.max(0, Number(i.trimmedDuration) || 0), 0)
+	const playlistRemaining = items.length ? remaining + after : 0
+	const playlistTotal = Number(status.currentPlaylist?.totalDuration) || 0
+	return {
+		elapsed,
+		remaining,
+		length,
+		clipProgress: length > 0 ? Math.min(100, (elapsed / length) * 100) : 0,
+		playlistRemaining,
+		playlistProgress:
+			playlistTotal > 0 ? Math.min(100, Math.max(0, ((playlistTotal - playlistRemaining) / playlistTotal) * 100)) : 0,
+		itemCount: items.length,
+		itemNames: items.map((i) => i.fileName ?? ''),
+	}
+}
+
+/**
  * Compute the full variable value map from a polled status snapshot.
  * When `status` is null (disconnected) sensible empty/zero values are returned.
  *
@@ -73,8 +122,19 @@ function buildVariableValues(status) {
 			next_item_index: -1,
 			current_end_action: '',
 			active_channel: '',
+			current_time_seconds: 0,
+			clip_length_seconds: 0,
+			clip_progress: 0,
+			item_number: 0,
+			item_count: 0,
+			playlist_items: [],
+			playlist_time_remaining: '00:00',
+			playlist_time_remaining_seconds: 0,
+			playlist_progress: 0,
 		}
 	}
+
+	const t = timing(status)
 
 	return {
 		is_playing: status.isPlaying ? 1 : 0,
@@ -96,6 +156,15 @@ function buildVariableValues(status) {
 		next_item_index: typeof status.nextItemIndex === 'number' ? status.nextItemIndex : -1,
 		current_end_action: status.currentEndAction ?? '',
 		active_channel: status.activeChannel ?? '',
+		current_time_seconds: round1(t.elapsed),
+		clip_length_seconds: round1(t.length),
+		clip_progress: round1(t.clipProgress),
+		item_number: t.itemCount ? (status.currentItemIndex ?? 0) + 1 : 0,
+		item_count: t.itemCount,
+		playlist_items: t.itemNames,
+		playlist_time_remaining: formatTime(t.playlistRemaining),
+		playlist_time_remaining_seconds: round1(t.playlistRemaining),
+		playlist_progress: round1(t.playlistProgress),
 	}
 }
 
@@ -120,6 +189,15 @@ module.exports = function UpdateVariableDefinitions(self) {
 		next_item_index: { name: 'Next item index (0-based, -1 if none)' },
 		current_end_action: { name: 'Current clip end action (advance/loopItem/holdLastFrame/fadeToBlack)' },
 		active_channel: { name: 'Active channel (a/b)' },
+		current_time_seconds: { name: 'Time elapsed in the clip (seconds)' },
+		clip_length_seconds: { name: 'Clip length between its in and out points (seconds)' },
+		clip_progress: { name: 'Clip progress (0–100)' },
+		item_number: { name: 'Current item number (1-based, 0 if the playlist is empty)' },
+		item_count: { name: 'Items in the current playlist' },
+		playlist_items: { name: 'Clip filenames in running order (array, for expressions)' },
+		playlist_time_remaining: { name: 'Time left to the end of the playlist (m:ss or h:mm:ss)' },
+		playlist_time_remaining_seconds: { name: 'Time left to the end of the playlist (seconds)' },
+		playlist_progress: { name: 'Playlist progress (0–100)' },
 	})
 }
 

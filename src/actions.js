@@ -161,6 +161,29 @@ module.exports = function UpdateActions(self) {
 			callback: (event) => self.doAction((api) => api.setVolume(Number(event.options.volume) / 100)),
 		},
 
+		adjustVolume: {
+			name: 'Adjust Volume',
+			description: 'Raise or lower the master volume by a step. Made for rotary encoders and up/down keys.',
+			options: [
+				{
+					id: 'step',
+					type: 'number',
+					label: 'Step (percentage points)',
+					default: 5,
+					min: -100,
+					max: 100,
+					step: 1,
+					tooltip: 'Positive raises, negative lowers. The result is held between 0 and 100.',
+				},
+			],
+			callback: (event) => {
+				const next = Math.min(100, Math.max(0, self.volumeBase() + Math.round(Number(event.options.step) || 0)))
+				self.volumeTarget = { value: next, at: Date.now() }
+				self.setVariableValues({ master_volume: next })
+				return self.doAction((api) => api.setVolume(next / 100))
+			},
+		},
+
 		setMute: {
 			name: 'Set Mute',
 			options: [

@@ -4,7 +4,7 @@ A [Bitfocus Companion](https://bitfocus.io/companion) module for **FoShow**, a m
 application. The module drives FoShow through its HTTP/JSON control surface and mirrors FoShow's live
 state back into Companion variables and button feedbacks.
 
-> Built against the Companion 4.x SDK (`@companion-module/base` 2.x / `node22` runtime).
+> Requires **Companion 5.0 or later**. Built against `@companion-module/base` 2.1 (`node22` runtime); the presets are drawn with Companion 5's layered buttons. Version 1.x of this module is the one for Companion 4.
 
 ## Features
 
@@ -12,13 +12,13 @@ state back into Companion variables and button feedbacks.
 - **Cueing:** Cue any clip from a dropdown that stays in sync with the current playlist.
 - **Playlists:** Switch between playlists from a dropdown of everything FoShow knows about, by name, or step Next/Previous; toggle loop.
 - **Reorder-proof cueing:** Cue Clip by Name matches on file name so buttons survive playlist edits.
-- **Countdown:** `next_clip_name` + `time_remaining` variables and a "time remaining is below" feedback for hand-off warnings.
+- **Countdowns:** clip and playlist clocks with progress gauges that turn amber, then red and flashing, as time runs out; thresholds are local variables on each button.
 - **Lockout:** engage FoShow's lockout mode from a button; feedback lights red while it is on.
-- **Audio:** Set volume (0–100 %), set mute, toggle mute.
+- **Audio:** Set volume (0–100 %), step it up or down, set or toggle mute. A volume dial preset for rotary encoders (Stream Deck +).
 - **DSK:** Fade to Black / Restore from Black with configurable durations.
 - **Live feedbacks:** playing, blacked-out, transitioning, ready-to-play, muted, on-air clip, loaded playlist.
 - **Variables:** clip name, playlist name, timers (`m:ss` / `h:mm:ss`), volume, mute state, lockout, next clip, and more.
-- **Preset pack** so a fresh install has useful buttons immediately.
+- **Preset pack** in FoShow's control-room look, so a fresh install has useful buttons immediately: countdowns, a cue grid that marks the clip on air and the next one, hold-to-confirm Stop and Unlock, and a combined Fade to Black / Restore.
 - **Bonjour auto-discovery** of `_foshow._tcp` instances on the LAN (optional).
 
 ## Setup
@@ -46,6 +46,7 @@ See [companion/HELP.md](./companion/HELP.md) for the full reference.
 | Cue Clip                | Clip (dropdown)            | Load a specific clip by position              |
 | Seek                    | Position (seconds)         | Seek to an absolute time                      |
 | Set Volume              | Volume 0–100 %             | Set master output volume                      |
+| Adjust Volume           | Step (−100 to 100)         | Raise or lower the volume by a step           |
 | Set Mute                | Muted on/off               | Set mute state explicitly                     |
 | Toggle Mute             | —                          | Toggle mute on/off                            |
 | Fade to Black           | Duration (s)               | Fade output to black (default 1.0 s)          |
@@ -75,27 +76,36 @@ See [companion/HELP.md](./companion/HELP.md) for the full reference.
 
 ## Variables
 
-| Variable                           | Type    | Description                                                          |
-| ---------------------------------- | ------- | -------------------------------------------------------------------- |
-| `$(FoShow:is_playing)`             | 0/1     | Playback running                                                     |
-| `$(FoShow:is_blacked_out)`         | 0/1     | DSK overlay active                                                   |
-| `$(FoShow:is_transitioning)`       | 0/1     | Transition in progress                                               |
-| `$(FoShow:is_ready_to_play)`       | 0/1     | Clip cued and ready                                                  |
-| `$(FoShow:is_muted)`               | 0/1     | Master audio muted                                                   |
-| `$(FoShow:master_volume)`          | 0–100   | Master volume as a percentage                                        |
-| `$(FoShow:current_item_index)`     | integer | 0-based index of the current item                                    |
-| `$(FoShow:current_clip_name)`      | string  | Filename of the current clip                                         |
-| `$(FoShow:current_playlist_name)`  | string  | Name of the loaded playlist                                          |
-| `$(FoShow:current_time)`           | m:ss    | Playhead position (h:mm:ss past an hour)                             |
-| `$(FoShow:duration)`               | m:ss    | Current item duration                                                |
-| `$(FoShow:time_remaining)`         | m:ss    | Time remaining in the current item                                   |
-| `$(FoShow:time_remaining_seconds)` | float   | Time remaining in seconds (raw)                                      |
-| `$(FoShow:active_channel)`         | a/b     | Active A/B player channel                                            |
-| `$(FoShow:next_clip_name)`         | string  | Clip FoShow will advance to (empty at end of a non-looping playlist) |
-| `$(FoShow:next_item_index)`        | integer | 0-based index of the next item, -1 if none                           |
-| `$(FoShow:current_end_action)`     | string  | `advance`, `loopItem`, `holdLastFrame` or `fadeToBlack`              |
-| `$(FoShow:is_locked)`              | 0/1     | Lockout engaged                                                      |
-| `$(FoShow:playlist_loops)`         | 0/1     | Current playlist loops                                               |
+| Variable                                    | Type    | Description                                                          |
+| ------------------------------------------- | ------- | -------------------------------------------------------------------- |
+| `$(FoShow:is_playing)`                      | 0/1     | Playback running                                                     |
+| `$(FoShow:is_blacked_out)`                  | 0/1     | DSK overlay active                                                   |
+| `$(FoShow:is_transitioning)`                | 0/1     | Transition in progress                                               |
+| `$(FoShow:is_ready_to_play)`                | 0/1     | Clip cued and ready                                                  |
+| `$(FoShow:is_muted)`                        | 0/1     | Master audio muted                                                   |
+| `$(FoShow:master_volume)`                   | 0–100   | Master volume as a percentage                                        |
+| `$(FoShow:current_item_index)`              | integer | 0-based index of the current item                                    |
+| `$(FoShow:current_clip_name)`               | string  | Filename of the current clip                                         |
+| `$(FoShow:current_playlist_name)`           | string  | Name of the loaded playlist                                          |
+| `$(FoShow:current_time)`                    | m:ss    | Playhead position (h:mm:ss past an hour)                             |
+| `$(FoShow:duration)`                        | m:ss    | Current item duration                                                |
+| `$(FoShow:time_remaining)`                  | m:ss    | Time remaining in the current item                                   |
+| `$(FoShow:time_remaining_seconds)`          | float   | Time remaining in seconds (raw)                                      |
+| `$(FoShow:active_channel)`                  | a/b     | Active A/B player channel                                            |
+| `$(FoShow:next_clip_name)`                  | string  | Clip FoShow will advance to (empty at end of a non-looping playlist) |
+| `$(FoShow:next_item_index)`                 | integer | 0-based index of the next item, -1 if none                           |
+| `$(FoShow:current_end_action)`              | string  | `advance`, `loopItem`, `holdLastFrame` or `fadeToBlack`              |
+| `$(FoShow:is_locked)`                       | 0/1     | Lockout engaged                                                      |
+| `$(FoShow:playlist_loops)`                  | 0/1     | Current playlist loops                                               |
+| `$(FoShow:current_time_seconds)`            | float   | Time elapsed in the clip, in seconds                                 |
+| `$(FoShow:clip_length_seconds)`             | float   | Clip length between its in and out points, in seconds                |
+| `$(FoShow:clip_progress)`                   | 0–100   | How far through the clip                                             |
+| `$(FoShow:item_number)`                     | integer | 1-based number of the current item (0 if the playlist is empty)      |
+| `$(FoShow:item_count)`                      | integer | Items in the current playlist                                        |
+| `$(FoShow:playlist_items)`                  | array   | Clip filenames in running order, for expressions                     |
+| `$(FoShow:playlist_time_remaining)`         | m:ss    | Time left to the end of the playlist                                 |
+| `$(FoShow:playlist_time_remaining_seconds)` | float   | The same, in seconds                                                 |
+| `$(FoShow:playlist_progress)`               | 0–100   | How far through the playlist                                         |
 
 ## Connection states
 
@@ -118,14 +128,15 @@ yarn package             # build the installable .tgz with companion-module-buil
 
 The module is plain JavaScript, one file per concern:
 
-| File               | Responsibility                                                     |
-| ------------------ | ------------------------------------------------------------------ |
-| `src/main.js`      | Instance class: config, lifecycle, polling, dynamic dropdowns      |
-| `src/api.js`       | HTTP client — single `request()` helper, bearer auth, typed errors |
-| `src/actions.js`   | Action definitions                                                 |
-| `src/feedbacks.js` | Boolean feedbacks (read from cached status)                        |
-| `src/variables.js` | Variable definitions + value/formatting helpers                    |
-| `src/presets.js`   | Starter preset pack                                                |
+| File                   | Responsibility                                                     |
+| ---------------------- | ------------------------------------------------------------------ |
+| `src/main.js`          | Instance class: config, lifecycle, polling, dynamic dropdowns      |
+| `src/api.js`           | HTTP client — single `request()` helper, bearer auth, typed errors |
+| `src/actions.js`       | Action definitions                                                 |
+| `src/feedbacks.js`     | Boolean feedbacks (read from cached status)                        |
+| `src/variables.js`     | Variable definitions + value/formatting helpers                    |
+| `src/presets.js`       | Preset pack (layered buttons with a simple fallback each)          |
+| `src/preset-design.js` | Palette and drawing helpers for the presets                        |
 
 ## Screenshots
 
@@ -133,7 +144,7 @@ The module is plain JavaScript, one file per concern:
 
 ![Connection configuration](docs/config.png)
 
-**Preset pack** — drag any of these onto a button; feedbacks light live (here FoShow is playing, so the Play/Pause toggle and Now Playing are green):
+**Preset pack** — drag any of these onto a button; feedbacks light live. (These screenshots show the 1.x presets, before the Companion 5 redesign.)
 
 ![Preset pack](docs/presets.png)
 

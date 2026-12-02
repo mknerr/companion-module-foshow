@@ -11,6 +11,8 @@ const MIN_POLL_INTERVAL = 100
 const DEFAULT_POLL_INTERVAL = 250
 const MAX_BACKOFF = 5000
 const PLAYLIST_REFRESH_MS = 3000
+/** How long a sent volume step stays the base for the next one. */
+const VOLUME_TARGET_MS = 1000
 
 /** Every feedback id — all of them read from lastStatus, so all re-evaluate per poll. */
 const ALL_FEEDBACKS = [
@@ -47,6 +49,8 @@ class FoShowInstance extends InstanceBase {
 		this.pollActive = false
 		this.pollBackoff = DEFAULT_POLL_INTERVAL
 		this.pollInterval = DEFAULT_POLL_INTERVAL
+		/** Last volume sent by Adjust Volume: { value: 0–100, at: ms }. */
+		this.volumeTarget = null
 
 		// Tracks the last reported connection state so we don't spam updateStatus().
 		this.connState = null
@@ -312,6 +316,16 @@ class FoShowInstance extends InstanceBase {
 	getPlaylistChoices() {
 		if (!this.playlists.length) return [{ id: '', label: '(no playlists loaded)' }]
 		return this.playlists.map((p) => ({ id: p.id, label: p.name || p.id }))
+	}
+
+	/**
+	 * The master volume (0–100) a relative step starts from. A step sent in the
+	 * last second wins over the polled value, so a quickly turned encoder keeps
+	 * counting from where it got to instead of from a reading a poll behind.
+	 */
+	volumeBase() {
+		if (this.volumeTarget && Date.now() - this.volumeTarget.at < VOLUME_TARGET_MS) return this.volumeTarget.value
+		return Math.round((this.lastStatus?.masterVolume ?? 1) * 100)
 	}
 
 	// --- Action execution ---------------------------------------------------
