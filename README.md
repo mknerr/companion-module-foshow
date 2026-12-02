@@ -4,7 +4,7 @@ A [Bitfocus Companion](https://bitfocus.io/companion) module for **FoShow**, a m
 application. The module drives FoShow through its HTTP/JSON control surface and mirrors FoShow's live
 state back into Companion variables and button feedbacks.
 
-> Requires **Companion 5.0 or later**. Built against `@companion-module/base` 2.1 (`node22` runtime); the presets are drawn with Companion 5's layered buttons. Version 1.x of this module is the one for Companion 4.
+> Requires **Companion 5.0 or later**. Built against `@companion-module/base` 2.1 (`node22` runtime); the presets are drawn with Companion 5's layered buttons. On Companion 4.3, use [version 1.2.1](https://github.com/mknerr/companion-module-foshow/releases/tag/v1.2.1); earlier Companion releases can't load either version.
 
 ## Features
 
@@ -22,6 +22,15 @@ state back into Companion variables and button feedbacks.
 - **Bonjour auto-discovery** of `_foshow._tcp` instances on the LAN (optional).
 
 ## Setup
+
+### Install the module
+
+The module isn't in Companion's module store, so it's installed from a package:
+
+1. Download `foshow-<version>.tgz` from the [latest release](https://github.com/mknerr/companion-module-foshow/releases/latest) (on Companion 4.3, from [1.2.1](https://github.com/mknerr/companion-module-foshow/releases/tag/v1.2.1)).
+2. In Companion, open **Modules**, click **Import module package** and choose the file.
+
+### Connect to FoShow
 
 1. In FoShow, open **Settings → Remote Control**, enable the HTTP API and note the **port** (default `7878`) and **API token**.
 2. In Companion, add a new connection and search for **FoShow**.
