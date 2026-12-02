@@ -13,7 +13,7 @@ state back into Companion variables and button feedbacks.
 - **Playlists:** Switch between playlists from a dropdown of everything FoShow knows about, by name, or step Next/Previous; toggle loop.
 - **Reorder-proof cueing:** Cue Clip by Name matches on file name so buttons survive playlist edits.
 - **Countdowns:** clip and playlist clocks with progress gauges that turn amber, then red and flashing, as time runs out; thresholds are local variables on each button.
-- **Lockout:** engage FoShow's lockout mode from a button; feedback lights red while it is on.
+- **Lockout:** engage FoShow's lockout mode from a button; feedback lights amber while it is on.
 - **Audio:** Set volume (0–100 %), step it up or down, set or toggle mute. A volume dial preset for rotary encoders (Stream Deck +).
 - **DSK:** Fade to Black / Restore from Black with configurable durations.
 - **Live feedbacks:** playing, blacked-out, transitioning, ready-to-play, muted, on-air clip, loaded playlist.
@@ -144,11 +144,11 @@ The module is plain JavaScript, one file per concern:
 
 ![Connection configuration](docs/config.png)
 
-**Preset pack** — drag any of these onto a button; feedbacks light live. (These screenshots show the 1.x presets, before the Companion 5 redesign.)
+**Preset pack** — drag any of these onto a button; feedbacks light live. Red marks the clip on air, blue the next one, amber a warning.
 
 ![Preset pack](docs/presets.png)
 
-**Example page** built entirely from the presets, with the countdown and Next Up buttons tracking the running clip:
+**Example page** built entirely from the presets, with Elephants Dream on air and 18 seconds left: the countdowns have turned amber and Tears of Steel is outlined as next.
 
 ![Example button page](docs/buttons.png)
 
