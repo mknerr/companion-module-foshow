@@ -34,7 +34,9 @@ class FoShowApi {
 		this.port = port
 		this.token = token
 		this.timeout = timeout
-		this.baseUrl = `http://${host}:${port}${API_PREFIX}`
+		// An IPv6 address goes in brackets in a URL.
+		const urlHost = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host
+		this.baseUrl = `http://${urlHost}:${port}${API_PREFIX}`
 	}
 
 	/**

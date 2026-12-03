@@ -1,4 +1,4 @@
-const { InstanceBase, Regex, InstanceStatus } = require('@companion-module/base')
+const { InstanceBase, InstanceStatus } = require('@companion-module/base')
 const UpgradeScripts = require('./upgrades')
 const UpdateActions = require('./actions')
 const UpdateFeedbacks = require('./feedbacks')
@@ -103,8 +103,8 @@ class FoShowInstance extends InstanceBase {
 				id: 'host',
 				label: 'Host / IP',
 				width: 6,
-				regex: Regex.IP,
-				tooltip: 'Address of the Mac running FoShow. Ignored when a Bonjour device is selected below.',
+				tooltip:
+					'Name or address of the Mac running FoShow, such as studio-mac.local or 192.168.1.20. Ignored when a Bonjour device is selected below.',
 			},
 			{
 				type: 'number',
@@ -142,7 +142,7 @@ class FoShowInstance extends InstanceBase {
 		]
 	}
 
-	/** Resolve the effective host/port, honouring a Bonjour selection when present. */
+	/** Resolve the effective host/port, honoring a Bonjour selection when present. */
 	effectiveTarget() {
 		const bonjour = this.config.bonjour_device
 		if (typeof bonjour === 'string' && bonjour.includes(':')) {

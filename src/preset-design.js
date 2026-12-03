@@ -6,7 +6,7 @@
  * can only draw those.
  *
  * The look follows foshow.app: control-room charcoal, controls in neutral ink,
- * and colour only as a signal, each with one meaning — on air red, ready green,
+ * and color only as a signal, each with one meaning — on air red, ready green,
  * warning amber, next blue. Times and counts are set in the mono face, the way
  * the site sets figures. Corners stay square.
  *
@@ -41,14 +41,11 @@ const C = {
 	clear: 0xff000000,
 }
 
-/** A colour as an expression literal. */
+/** A color as an expression literal. */
 const hex = (n) => `0x${n.toString(16).padStart(6, '0')}`
 
 /** An expression-valued property. */
 const expr = (value) => ({ isExpression: true, value })
-
-/** A fixed property value, wrapped: Companion 5.0.0–5.0.6 drops a layered preset's feedbacks when an override is bare. */
-const fixed = (value) => ({ isExpression: false, value })
 
 /** A FoShow variable reference. */
 const v = (name) => `$(FoShow:${name})`
@@ -198,7 +195,7 @@ function ring(id, name, value, o = {}) {
 	}
 }
 
-/** A group whose children draw in a centred square, so icons keep their shape on wide keys. */
+/** A group whose children draw in a centered square, so icons keep their shape on wide keys. */
 function square(id, name, children, o = {}) {
 	return {
 		type: 'group',
@@ -321,9 +318,9 @@ const icons = {
 
 // --- Presets ----------------------------------------------------------------
 
-/** A feedback style override, always wrapped (see `fixed`). */
+/** A feedback style override with a fixed value. */
 function set(elementId, elementProperty, value) {
-	return { elementId, elementProperty, override: fixed(value) }
+	return { elementId, elementProperty, override: value }
 }
 
 /**
@@ -336,11 +333,17 @@ function set(elementId, elementProperty, value) {
  * @param {object[]} [p.feedbacks]        layered feedbacks (with styleOverrides)
  * @param {object[]} [p.localVariables]
  * @param {object[]} [p.steps]
+ * @param {string} [p.notes]            copied into the button's Notes: how to use it and what to change
  * @param {object} p.simple               { text, bgcolor?, color?, feedbacks? }
  */
-function preset({ name, keywords, elements, feedbacks = [], localVariables, steps, simple }) {
+function preset({ name, keywords, notes, elements, feedbacks = [], localVariables, steps, simple }) {
 	const buttonSteps = steps ?? [{ down: [], up: [] }]
-	const common = { name, ...(keywords && { keywords }), ...(localVariables && { localVariables }) }
+	const common = {
+		name,
+		...(keywords && { keywords }),
+		...(notes && { notes }),
+		...(localVariables && { localVariables }),
+	}
 	return {
 		type: 'alternatives',
 		variants: [
@@ -374,7 +377,6 @@ module.exports = {
 	C,
 	hex,
 	expr,
-	fixed,
 	v,
 	local,
 	PLAYING,

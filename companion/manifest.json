@@ -5,7 +5,7 @@
 	"name": "FoShow",
 	"shortname": "FoShow",
 	"description": "Control the FoShow macOS broadcast playout application over its HTTP/JSON control surface",
-	"version": "2.0.0",
+	"version": "2.1.0",
 	"license": "MIT",
 	"repository": "git+https://github.com/mknerr/companion-module-foshow.git",
 	"bugs": "https://github.com/mknerr/companion-module-foshow/issues",
@@ -18,7 +18,7 @@
 	"runtime": {
 		"type": "node22",
 		"api": "nodejs-ipc",
-		"apiVersion": "2.1.3",
+		"apiVersion": "2.2.2",
 		"entrypoint": "../src/main.js"
 	},
 	"legacyIds": [],

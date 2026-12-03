@@ -4,7 +4,7 @@ A [Bitfocus Companion](https://bitfocus.io/companion) module for **FoShow**, a m
 application. The module drives FoShow through its HTTP/JSON control surface and mirrors FoShow's live
 state back into Companion variables and button feedbacks.
 
-> Requires **Companion 5.0 or later**. Built against `@companion-module/base` 2.1 (`node22` runtime); the presets are drawn with Companion 5's layered buttons. On Companion 4.3, use [version 1.2.1](https://github.com/mknerr/companion-module-foshow/releases/tag/v1.2.1); earlier Companion releases can't load either version.
+> Requires **Companion 5.1 or later**. Built against `@companion-module/base` 2.2 (`node22` runtime); the presets are drawn with Companion 5's layered buttons. On Companion 5.0, use [version 2.0.0](https://github.com/mknerr/companion-module-foshow/releases/tag/v2.0.0); on Companion 4.3, use [version 1.2.1](https://github.com/mknerr/companion-module-foshow/releases/tag/v1.2.1). Earlier Companion releases can't load any of them.
 
 ## Features
 
@@ -14,7 +14,7 @@ state back into Companion variables and button feedbacks.
 - **Reorder-proof cueing:** Cue Clip by Name matches on file name so buttons survive playlist edits.
 - **Countdowns:** clip and playlist clocks with progress gauges that turn amber, then red and flashing, as time runs out; thresholds are local variables on each button.
 - **Lockout:** engage FoShow's lockout mode from a button; feedback lights amber while it is on.
-- **Audio:** Set volume (0–100 %), step it up or down, set or toggle mute. A volume dial preset for rotary encoders (Stream Deck +).
+- **Audio:** Set volume (0–100 %), step it up or down, set or toggle mute. A volume dial preset for rotary encoders (Stream Deck +) that keeps up with a fast turn.
 - **DSK:** Fade to Black / Restore from Black with configurable durations.
 - **Live feedbacks:** playing, blacked-out, transitioning, ready-to-play, muted, on-air clip, loaded playlist.
 - **Variables:** clip name, playlist name, timers (`m:ss` / `h:mm:ss`), volume, mute state, lockout, next clip, and more.
@@ -27,14 +27,14 @@ state back into Companion variables and button feedbacks.
 
 The module isn't in Companion's module store, so it's installed from a package:
 
-1. Download `foshow-<version>.tgz` from the [latest release](https://github.com/mknerr/companion-module-foshow/releases/latest) (on Companion 4.3, from [1.2.1](https://github.com/mknerr/companion-module-foshow/releases/tag/v1.2.1)).
+1. Download `foshow-<version>.tgz` from the [latest release](https://github.com/mknerr/companion-module-foshow/releases/latest) (on Companion 5.0, from [2.0.0](https://github.com/mknerr/companion-module-foshow/releases/tag/v2.0.0); on Companion 4.3, from [1.2.1](https://github.com/mknerr/companion-module-foshow/releases/tag/v1.2.1)).
 2. In Companion, open **Modules**, click **Import module package** and choose the file.
 
 ### Connect to FoShow
 
 1. In FoShow, open **Settings → Remote Control**, enable the HTTP API and note the **port** (default `7878`) and **API token**.
 2. In Companion, add a new connection and search for **FoShow**.
-3. Enter the **Host/IP** of the Mac running FoShow and paste the **API token**.
+3. Enter the **Host/IP** of the Mac running FoShow (a name such as `studio-mac.local` works too) and paste the **API token**.
    - Or pick the instance from **Auto-discover (Bonjour)** if it's on the same LAN.
 4. The connection goes green once Companion reads `/status`. The Companion log will show the FoShow app version on first connect.
 
@@ -160,6 +160,10 @@ The module is plain JavaScript, one file per concern:
 **Example page** built entirely from the presets, with Elephants Dream on air and 18 seconds left: the countdowns have turned amber and Tears of Steel is outlined as next.
 
 ![Example button page](docs/buttons.png)
+
+## Support
+
+Report a problem or ask for a feature in [GitHub issues](https://github.com/mknerr/companion-module-foshow/issues), or email support@foshow.app.
 
 ## License
 

@@ -9,7 +9,7 @@
  * Preset ids are stable: Companion 5.1 keeps buttons linked to the preset they
  * were placed from and updates them when the module updates. A preset that
  * existed before the layered redesign keeps its id and what it does when
- * pressed; behaviour that differs (hold to stop, hold to unlock, the combined
+ * pressed; behavior that differs (hold to stop, hold to unlock, the combined
  * fade button) is a new preset alongside it.
  */
 
@@ -41,8 +41,8 @@ const simpleFb = (feedbackId, style, extra = {}) => ({ feedbackId, options: {}, 
 
 /**
  * The local variables a countdown keeps on its button: two thresholds the
- * operator can change there (Companion 5.0 presets only carry plain local
- * variables, so the state built from them is inlined into each expression).
+ * operator can change there (presets can only carry plain local variables in
+ * module-base 2.2, so the state built from them is inlined into each expression).
  */
 function countdownLocals(warn, danger) {
 	return [
@@ -62,7 +62,7 @@ function countdownLocals(warn, danger) {
 }
 
 /**
- * Colours for a countdown counting `secondsVariable` down.
+ * Colors for a countdown counting `secondsVariable` down.
  * State: 0 stopped, 1 on air, 2 warning (amber), 3 final seconds (red, flashing).
  */
 function countdownStyle(secondsVariable) {
@@ -83,6 +83,11 @@ function countdownStyle(secondsVariable) {
 }
 
 const clipStyle = countdownStyle('time_remaining_seconds')
+
+/** Button notes for a countdown; Companion copies them to the button's Notes. */
+const countdownNotes = (what) =>
+	`Counts down ${what}. It turns amber with "warn" seconds left, then red and flashing with "danger" seconds left. ` +
+	"Change both thresholds in this button's local variables."
 const playlistStyle = countdownStyle('playlist_time_remaining_seconds')
 
 /** Show a name, or a dash when there is none. */
@@ -111,6 +116,7 @@ function countdownPresets() {
 		// Was "Now Playing (text)": the same job, drawn as a countdown.
 		nowPlaying: preset({
 			name: 'Clip countdown',
+			notes: countdownNotes('the clip on air'),
 			keywords: ['now playing', 'time remaining', 'countdown', 'progress', 'clock'],
 			localVariables: countdownLocals(30, 10),
 			elements: [
@@ -134,6 +140,7 @@ function countdownPresets() {
 
 		countdownRing: preset({
 			name: 'Clip countdown ring',
+			notes: countdownNotes('the clip on air'),
 			keywords: ['dial', 'ring', 'encoder', 'stream deck +', 'time remaining', 'countdown'],
 			localVariables: countdownLocals(30, 10),
 			elements: [
@@ -169,6 +176,7 @@ function countdownPresets() {
 
 		clipTimes: preset({
 			name: 'Elapsed and remaining',
+			notes: countdownNotes('the clip on air'),
 			keywords: ['elapsed', 'time remaining', 'progress', 'position'],
 			localVariables: countdownLocals(30, 10),
 			elements: [
@@ -217,6 +225,7 @@ function countdownPresets() {
 
 		playlistCountdown: preset({
 			name: 'Playlist countdown',
+			notes: countdownNotes('to the end of the playlist'),
 			keywords: ['show', 'running order', 'rundown', 'time remaining', 'countdown', 'end'],
 			localVariables: countdownLocals(120, 30),
 			elements: [
@@ -244,6 +253,8 @@ function countdownPresets() {
 		nextUp: preset({
 			name: 'Next up',
 			keywords: ['next', 'standby', 'cue', 'hand-off'],
+			notes:
+				'Shows the clip that plays next. The outline flashes when the clip on air has "warn" seconds left; change it in this button\'s local variables.',
 			localVariables: [
 				{
 					variableType: 'simple',
@@ -287,10 +298,22 @@ function countdownPresets() {
 // --- Transport & DSK --------------------------------------------------------
 
 /** The layout every transport key shares: an icon above a caption. */
-function transportKey({ name, keywords, icon, label, extra = [], feedbacks = [], steps, simple, tallyOn = false }) {
+function transportKey({
+	name,
+	keywords,
+	notes,
+	icon,
+	label,
+	extra = [],
+	feedbacks = [],
+	steps,
+	simple,
+	tallyOn = false,
+}) {
 	return preset({
 		name,
 		keywords,
+		notes,
 		elements: [
 			background(),
 			...(tallyOn ? [tally(expr(PLAYING))] : []),
@@ -304,7 +327,7 @@ function transportKey({ name, keywords, icon, label, extra = [], feedbacks = [],
 	})
 }
 
-/** Play triangle colour: red on air, green when cued and ready, ink otherwise. */
+/** Play triangle color: red on air, green when cued and ready, ink otherwise. */
 const playColor = expr(`${PLAYING} ? ${hex(C.onair)} : ${v('is_ready_to_play')} == 1 ? ${hex(C.ready)} : ${hex(C.ink)}`)
 const BLACK = `${v('is_blacked_out')} == 1`
 
@@ -373,6 +396,7 @@ function transportPresets() {
 		stopHold: transportKey({
 			name: 'Stop (hold to confirm)',
 			keywords: ['safe', 'hold', 'long press', 'confirm'],
+			notes: "Hold for 0.6 seconds to stop. A tap does nothing, so a stray press can't stop the show.",
 			icon: icons.stop(C.ink),
 			label: 'HOLD TO STOP',
 			feedbacks: [
@@ -438,6 +462,7 @@ function transportPresets() {
 		ftbToggle: preset({
 			name: 'Fade to Black / Restore',
 			keywords: ['ftb', 'dsk', 'black', 'restore', 'toggle'],
+			notes: 'Fades to black over 1 second, or restores over 0.5 seconds when the output is already black.',
 			elements: [
 				background(),
 				square('moon', 'Fade icon', icons.moon(C.ink, C.paper2), { x: 15, y: 8, width: 70, height: 56 }),
@@ -494,6 +519,8 @@ function cuePresets() {
 		cueSlot: preset({
 			name: 'Cue clip',
 			keywords: ['cue', 'clip', 'item', 'playlist', 'grid'],
+			notes:
+				'Cues the clip at this number in the current playlist. The number is the "slot" local variable. The clip on air carries the red bar, the next clip a blue outline.',
 			localVariables: [
 				{
 					variableType: 'simple',
@@ -588,6 +615,7 @@ function volumeStep(direction) {
 	return preset({
 		name: up ? 'Volume up' : 'Volume down',
 		keywords: ['volume', 'level', 'audio', up ? 'raise' : 'lower'],
+		notes: `${up ? 'Raises' : 'Lowers'} the volume by "step" percentage points; change it in this button's local variables.`,
 		localVariables: stepLocal(5),
 		elements: [
 			background(),
@@ -615,11 +643,16 @@ function volumeStep(direction) {
 	})
 }
 
+/** The dial's step for one movement: the button's step times the clicks turned. */
+const DIAL_STEP = `${local('step')} * $(this:delta)`
+
 function audioPresets() {
 	return {
 		volumeDial: preset({
 			name: 'Volume dial',
 			keywords: ['rotary', 'encoder', 'knob', 'dial', 'stream deck +', 'volume', 'level', 'mute'],
+			notes:
+				'Turn to change the volume, press to mute. Each click of the dial moves it by "step" percentage points, so a faster turn moves further; change the step in this button\'s local variables.',
 			localVariables: stepLocal(2),
 			elements: [
 				background(),
@@ -641,13 +674,14 @@ function audioPresets() {
 			feedbacks: [
 				fb('isMuted', [set('label', 'text', 'MUTED'), set('label', 'color', C.warn), set('level', 'color', C.muted)]),
 			],
-			// Turn to step the volume, press to mute.
+			// Turn to step the volume, press to mute. $(this:delta) is the signed number of clicks
+			// in this movement (negative to the left), so the volume keeps up with a fast turn.
 			steps: [
 				{
 					down: [action('toggleMute')],
 					up: [],
-					rotate_left: [action('adjustVolume', { step: expr(`0 - ${local('step')}`) })],
-					rotate_right: [action('adjustVolume', { step: expr(local('step')) })],
+					rotate_left: [action('adjustVolume', { step: expr(DIAL_STEP) })],
+					rotate_right: [action('adjustVolume', { step: expr(DIAL_STEP) })],
 				},
 			],
 			simple: {
@@ -754,7 +788,7 @@ function playlistPresets() {
 			keywords: ['loop', 'repeat', 'playlist'],
 			elements: [
 				background(),
-				// A mode, not a signal: shown inverted in ink, leaving colour for the four signals.
+				// A mode, not a signal: shown inverted in ink, leaving color for the four signals.
 				square('icon', 'Loop', icons.loop(expr(`${LOOPS} ? ${hex(C.mark)} : ${hex(C.ink)}`)), {
 					x: 20,
 					y: 8,
@@ -780,11 +814,12 @@ function playlistPresets() {
 
 const LOCKED = `${v('is_locked')} == 1`
 
-function lockKey({ name, keywords, label, lockedLabel, extraFeedbacks = [], steps, simple }) {
+function lockKey({ name, keywords, notes, label, lockedLabel, extraFeedbacks = [], steps, simple }) {
 	const strokes = expr(`${LOCKED} ? ${hex(C.mark)} : ${hex(C.ink)}`)
 	return preset({
 		name,
 		keywords,
+		notes,
 		elements: [
 			background(),
 			square(
@@ -821,11 +856,15 @@ function lockKey({ name, keywords, label, lockedLabel, extraFeedbacks = [], step
 	})
 }
 
+const LOCK_EFFECT =
+	'While locked, FoShow ignores every transport, cue, audio and DSK command, from its own keyboard and from remotes, until it is unlocked.'
+
 function safetyPresets() {
 	return {
 		lockout: lockKey({
 			name: 'Lockout toggle',
 			keywords: ['lock', 'safe', 'protect'],
+			notes: `Locks or unlocks FoShow on each press. ${LOCK_EFFECT}`,
 			label: 'LOCK',
 			lockedLabel: 'LOCKED',
 			steps: [{ down: [action('setLockout', { mode: 'toggle' })], up: [] }],
@@ -835,6 +874,7 @@ function safetyPresets() {
 		lockoutHold: lockKey({
 			name: 'Lockout (tap to lock, hold to unlock)',
 			keywords: ['lock', 'safe', 'protect', 'hold', 'long press'],
+			notes: `A tap locks FoShow; unlocking takes a 1.5 second hold, so a stray press can't unlock a locked show. ${LOCK_EFFECT}`,
 			label: 'LOCK',
 			lockedLabel: 'HOLD TO UNLOCK',
 			extraFeedbacks: [
@@ -922,7 +962,8 @@ module.exports = function UpdatePresets(self) {
 		{
 			id: 'audio',
 			name: 'Audio',
-			description: 'The volume dial is made for rotary encoders such as a Stream Deck +: turn to step, press to mute.',
+			description:
+				'The volume dial is made for rotary encoders such as a Stream Deck +: turn to change the volume, press to mute.',
 			definitions: ['volumeDial', 'toggleMute', 'volumeDown', 'volumeUp', 'volFull', 'vol75', 'vol50', 'vol0'],
 		},
 		{

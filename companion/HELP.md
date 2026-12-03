@@ -4,13 +4,13 @@ Control the **FoShow** macOS broadcast playout application from Bitfocus Compani
 
 ### Configuration
 
-| Field                  | Description                                                                                                                             |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Host / IP**          | Address of the Mac running FoShow (e.g. `192.168.0.12`, or `127.0.0.1` when Companion runs on the same Mac).                            |
-| **Port**               | FoShow API port. Default `7878`.                                                                                                        |
-| **API token**          | Bearer token from FoShow's **Settings → Remote Control**. Sent as `Authorization: Bearer <token>` on every call.                        |
-| **Poll interval (ms)** | How often Companion requests `/status`. Default `250`, minimum `100`.                                                                   |
-| **Auto-discover**      | Optionally pick a FoShow instance advertised on the LAN via Bonjour (`_foshow._tcp`). When a device is selected it overrides Host/Port. |
+| Field                  | Description                                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Host / IP**          | Name or address of the Mac running FoShow (e.g. `studio-mac.local` or `192.168.0.12`, or `127.0.0.1` when Companion runs on the same Mac). |
+| **Port**               | FoShow API port. Default `7878`.                                                                                                           |
+| **API token**          | Bearer token from FoShow's **Settings → Remote Control**. Sent as `Authorization: Bearer <token>` on every call.                           |
+| **Poll interval (ms)** | How often Companion requests `/status`. Default `250`, minimum `100`.                                                                      |
+| **Auto-discover**      | Optionally pick a FoShow instance advertised on the LAN via Bonjour (`_foshow._tcp`). When a device is selected it overrides Host/Port.    |
 
 The connection turns **green (OK)** once `/status` is read successfully; the Companion log then shows the FoShow version. A bad/missing token shows as **Bad config (401)**; an unreachable host shows as **Connection failure** while Companion retries with a backoff up to 5 seconds. Commands refused because FoShow is locked out are logged but do not change the connection state.
 
@@ -53,40 +53,40 @@ Use these to style buttons. All read from the most recent poll — they do not m
 
 ### Variables
 
-| Variable                          | Meaning                                                                                         |
-| --------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `is_playing`                      | 1 while playing                                                                                 |
-| `is_blacked_out`                  | 1 while the DSK is faded to black                                                               |
-| `is_transitioning`                | 1 during a crossfade                                                                            |
-| `is_ready_to_play`                | 1 when a clip is cued and ready                                                                 |
-| `is_muted`                        | 1 while master audio is muted                                                                   |
-| `is_locked`                       | 1 while lockout is engaged                                                                      |
-| `playlist_loops`                  | 1 when the current playlist loops                                                               |
-| `master_volume`                   | Master volume, 0–100                                                                            |
-| `current_item_index`              | 0-based index of the current item                                                               |
-| `current_clip_name`               | File name of the current clip                                                                   |
-| `current_playlist_name`           | Name of the loaded playlist                                                                     |
-| `current_time`                    | Playhead position, `m:ss` (or `h:mm:ss` past an hour)                                           |
-| `duration`                        | Current item duration, same format                                                              |
-| `time_remaining`                  | Time left in the current item, same format                                                      |
-| `time_remaining_seconds`          | Time left as a raw number of seconds                                                            |
-| `next_clip_name`                  | Clip FoShow will advance to (honours playlist loop); empty at the end of a non-looping playlist |
-| `next_item_index`                 | 0-based index of the next item, `-1` if none                                                    |
-| `current_end_action`              | `advance`, `loopItem`, `holdLastFrame` or `fadeToBlack`                                         |
-| `active_channel`                  | Active A/B player channel (`a` or `b`)                                                          |
-| `current_time_seconds`            | Time elapsed in the clip, in seconds                                                            |
-| `clip_length_seconds`             | Clip length between its in and out points, in seconds                                           |
-| `clip_progress`                   | How far through the clip, 0–100                                                                 |
-| `item_number`                     | 1-based number of the current item (0 if the playlist is empty)                                 |
-| `item_count`                      | Items in the current playlist                                                                   |
-| `playlist_items`                  | Clip filenames in running order, as an array for expressions: `$(FoShow:playlist_items)[0]`     |
-| `playlist_time_remaining`         | Time left to the end of the playlist (`m:ss` or `h:mm:ss`), counting the clips after this one   |
-| `playlist_time_remaining_seconds` | The same, in seconds                                                                            |
-| `playlist_progress`               | How far through the playlist, 0–100                                                             |
+| Variable                          | Meaning                                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `is_playing`                      | 1 while playing                                                                                |
+| `is_blacked_out`                  | 1 while the DSK is faded to black                                                              |
+| `is_transitioning`                | 1 during a crossfade                                                                           |
+| `is_ready_to_play`                | 1 when a clip is cued and ready                                                                |
+| `is_muted`                        | 1 while master audio is muted                                                                  |
+| `is_locked`                       | 1 while lockout is engaged                                                                     |
+| `playlist_loops`                  | 1 when the current playlist loops                                                              |
+| `master_volume`                   | Master volume, 0–100                                                                           |
+| `current_item_index`              | 0-based index of the current item                                                              |
+| `current_clip_name`               | File name of the current clip                                                                  |
+| `current_playlist_name`           | Name of the loaded playlist                                                                    |
+| `current_time`                    | Playhead position, `m:ss` (or `h:mm:ss` past an hour)                                          |
+| `duration`                        | Current item duration, same format                                                             |
+| `time_remaining`                  | Time left in the current item, same format                                                     |
+| `time_remaining_seconds`          | Time left as a raw number of seconds                                                           |
+| `next_clip_name`                  | Clip FoShow will advance to (honors playlist loop); empty at the end of a non-looping playlist |
+| `next_item_index`                 | 0-based index of the next item, `-1` if none                                                   |
+| `current_end_action`              | `advance`, `loopItem`, `holdLastFrame` or `fadeToBlack`                                        |
+| `active_channel`                  | Active A/B player channel (`a` or `b`)                                                         |
+| `current_time_seconds`            | Time elapsed in the clip, in seconds                                                           |
+| `clip_length_seconds`             | Clip length between its in and out points, in seconds                                          |
+| `clip_progress`                   | How far through the clip, 0–100                                                                |
+| `item_number`                     | 1-based number of the current item (0 if the playlist is empty)                                |
+| `item_count`                      | Items in the current playlist                                                                  |
+| `playlist_items`                  | Clip filenames in running order, as an array for expressions: `$(FoShow:playlist_items)[0]`    |
+| `playlist_time_remaining`         | Time left to the end of the playlist (`m:ss` or `h:mm:ss`), counting the clips after this one  |
+| `playlist_time_remaining_seconds` | The same, in seconds                                                                           |
+| `playlist_progress`               | How far through the playlist, 0–100                                                            |
 
 ### Presets
 
-The presets need Companion 5. They are layered buttons in FoShow's own look: charcoal keys, controls in neutral ink, and colour only as a signal — **red** on air, **green** ready, **amber** warning, **blue** next. Each also carries a plain text version for hosts that can't draw layered buttons.
+The presets need Companion 5.1. They are layered buttons in FoShow's own look: charcoal keys, controls in neutral ink, and color only as a signal — **red** on air, **green** ready, **amber** warning, **blue** next. Each also carries a plain text version for hosts that can't draw layered buttons. Buttons that need explaining (the countdowns, the hold-to-confirm keys, the dial) come with notes, which Companion shows in the button's **Notes**.
 
 **Countdowns**: **Clip countdown** (the clip name, time left and a progress bar), **Clip countdown ring** (for dials and the Stream Deck + display), **Elapsed and remaining**, **Playlist countdown** (time to the end of the playlist and the item number) and **Next up** (the next clip in a blue outline that flashes as the hand-off nears). The countdowns turn amber, then red and flashing, as time runs out. Change the thresholds on the button: they are its `warn` and `danger` local variables, in seconds.
 
@@ -94,10 +94,14 @@ The presets need Companion 5. They are layered buttons in FoShow's own look: cha
 
 **Cue clips**: one key per clip number, 1 to 16. Each shows its clip's name from the current playlist and cues it; the clip on air carries a red tally and the next clip a blue outline. The clip number is the `slot` local variable.
 
-**Audio**: a **Volume dial** for rotary encoders (turn to step the volume, press to mute; the ring shows the level), Mute toggle, Volume down / up, and Volume 100 / 75 / 50 / 0 % (outlined while that level is set). The dial and the step keys keep their step in the `step` local variable.
+**Audio**: a **Volume dial** for rotary encoders (turn to change the volume, press to mute; the ring shows the level, and a faster turn moves it further), Mute toggle, Volume down / up, and Volume 100 / 75 / 50 / 0 % (outlined while that level is set). The dial and the step keys keep their step in the `step` local variable.
 
 **Playlist**: Playlist position (name, item number and a position bar), Previous/Next Playlist, and the Loop toggle.
 
 **Safety**: the **Lockout** toggle (amber while locked), and **Lockout (tap to lock, hold to unlock)**, which locks on a tap but needs a 1.5 s hold to unlock.
 
 Requires FoShow with the September 2026 API additions (`/cue/byName`, `/playlist/*`, `/lockout`); older builds answer 404 to those actions but everything else keeps working.
+
+### Support
+
+Report a problem at [github.com/mknerr/companion-module-foshow/issues](https://github.com/mknerr/companion-module-foshow/issues), or email support@foshow.app.
