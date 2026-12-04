@@ -20,6 +20,7 @@ const {
 	v,
 	local,
 	PLAYING,
+	ON_AIR,
 	background,
 	tally,
 	frame,
@@ -121,7 +122,7 @@ function countdownPresets() {
 			localVariables: countdownLocals(30, 10),
 			elements: [
 				background(clipStyle.background),
-				tally(expr(PLAYING)),
+				tally(expr(ON_AIR)),
 				caption('clip', 'Clip name', nameOrDash('current_clip_name', 'NO CLIP'), 6, { size: 80, weight: 'normal' }),
 				text('time', 'Time remaining', `-${v('time_remaining')}`, {
 					y: 26,
@@ -145,7 +146,7 @@ function countdownPresets() {
 			localVariables: countdownLocals(30, 10),
 			elements: [
 				background(clipStyle.background),
-				tally(expr(PLAYING)),
+				tally(expr(ON_AIR)),
 				square('dial', 'Dial', [
 					ring('ring', 'Time left in the clip', expr(v('time_remaining_seconds')), {
 						max: expr(`max(1, ${v('clip_length_seconds')})`),
@@ -181,7 +182,7 @@ function countdownPresets() {
 			localVariables: countdownLocals(30, 10),
 			elements: [
 				background(clipStyle.background),
-				tally(expr(PLAYING)),
+				tally(expr(ON_AIR)),
 				caption('clip', 'Clip name', nameOrDash('current_clip_name', 'NO CLIP'), 6, { size: 80, weight: 'normal' }),
 				text('elapsed', 'Time elapsed', v('current_time'), {
 					x: 9,
@@ -230,7 +231,7 @@ function countdownPresets() {
 			localVariables: countdownLocals(120, 30),
 			elements: [
 				background(playlistStyle.background),
-				tally(expr(PLAYING)),
+				tally(expr(ON_AIR)),
 				caption('playlist', 'Playlist name', nameOrDash('current_playlist_name', 'NO PLAYLIST'), 6, {
 					size: 80,
 					weight: 'normal',
@@ -316,7 +317,7 @@ function transportKey({
 		notes,
 		elements: [
 			background(),
-			...(tallyOn ? [tally(expr(PLAYING))] : []),
+			...(tallyOn ? [tally(expr(ON_AIR))] : []),
 			square('icon', 'Icon', icon, { x: 15, y: 8, width: 70, height: 56 }),
 			caption('label', 'Label', label, 70, { color: C.ink2, height: 16 }),
 			...extra,
@@ -330,12 +331,56 @@ function transportKey({
 /** Play triangle color: red on air, green when cued and ready, ink otherwise. */
 const playColor = expr(`${PLAYING} ? ${hex(C.onair)} : ${v('is_ready_to_play')} == 1 ? ${hex(C.ready)} : ${hex(C.ink)}`)
 const BLACK = `${v('is_blacked_out')} == 1`
+/** Play label while not playing: PAUSED with a paused clip still on program, else READY or PLAY. */
+const IDLE_LABEL = expr(`${ON_AIR} ? 'PAUSED' : ${v('is_ready_to_play')} == 1 ? 'READY' : 'PLAY'`)
+
+/**
+ * Nothing for Take to do: locked, nothing loaded, a transition running, or on
+ * air with no clip to follow (the same rule as FoShow's web remote).
+ */
+const NO_TAKE =
+	`(${v('is_locked')} == 1 || ${v('item_count')} == 0 || ${v('current_clip_name')} == '' || ` +
+	`${v('is_transitioning')} == 1 || (${ON_AIR} && ${v('next_item_index')} < 0))`
+/** The clip a take goes to: the next clip on air, the cued clip off air. */
+const TAKE_CLIP = expr(
+	`${ON_AIR} ? (${v('next_clip_name')} == '' ? '—' : ${v('next_clip_name')}) : (${v('current_clip_name')} == '' ? '—' : ${v('current_clip_name')})`,
+)
 
 function transportPresets() {
 	return {
+		take: preset({
+			name: 'Take',
+			keywords: ['take', 'next', 'go', 'cut', 'transition', 'roll'],
+			notes:
+				'Off air, plays the cued clip. While a clip is on air, takes the next clip (the one chosen with Cue, else the following one) with its own transition; it never pauses. Dimmed when there is nothing to take. FoShow ignores a take during a transition or a second take within half a second.',
+			elements: [
+				background(expr(`${NO_TAKE} ? ${hex(C.onairWash)} : ${hex(C.onairFill)}`)),
+				text('label', 'Label', 'TAKE', {
+					y: 10,
+					height: 44,
+					size: 90,
+					color: expr(`${NO_TAKE} ? ${hex(C.muted)} : ${hex(C.ink)}`),
+				}),
+				// What a press goes to: the next clip on air, the cued clip off air.
+				caption('clip', 'Clip it takes', TAKE_CLIP, 62, {
+					height: 26,
+					size: 70,
+					weight: 'normal',
+					color: expr(`${NO_TAKE} ? ${hex(C.muted)} : ${hex(C.ink)}`),
+				}),
+			],
+			steps: [{ down: [action('take')], up: [] }],
+			simple: {
+				// Plain text can't switch between the next and the cued clip, so it names neither.
+				text: 'TAKE',
+				bgcolor: C.onairFill,
+				feedbacks: [simpleFb('isTransitioning', { bgcolor: C.onairWash, color: C.muted })],
+			},
+		}),
+
 		toggle: preset({
 			name: 'Play / Pause',
-			keywords: ['toggle', 'take', 'roll'],
+			keywords: ['toggle', 'roll'],
 			elements: [
 				background(),
 				// The icon shows what a press will do: pause while on air, play otherwise.
@@ -347,7 +392,7 @@ function transportPresets() {
 					height: 56,
 					enabled: false,
 				}),
-				caption('label', 'Label', expr(`${v('is_ready_to_play')} == 1 ? 'READY' : 'PLAY'`), 70, {
+				caption('label', 'Label', IDLE_LABEL, 70, {
 					color: C.ink2,
 					height: 16,
 				}),
@@ -371,7 +416,7 @@ function transportPresets() {
 		play: transportKey({
 			name: 'Play',
 			icon: icons.play(playColor),
-			label: expr(`${PLAYING} ? 'ON AIR' : ${v('is_ready_to_play')} == 1 ? 'READY' : 'PLAY'`),
+			label: expr(`${PLAYING} ? 'ON AIR' : ${IDLE_LABEL.value}`),
 			tallyOn: true,
 			steps: [{ down: [action('play')], up: [] }],
 			simple: { text: 'Play', feedbacks: [simpleFb('isPlaying', { bgcolor: C.onairFill, color: C.ink })] },
@@ -520,7 +565,7 @@ function cuePresets() {
 			name: 'Cue clip',
 			keywords: ['cue', 'clip', 'item', 'playlist', 'grid'],
 			notes:
-				'Cues the clip at this number in the current playlist. The number is the "slot" local variable. The clip on air carries the red bar, the next clip a blue outline.',
+				'Cues the clip at this number in the current playlist. Off air it loads the clip ready on black. While a clip is on air, playing or paused, it makes this clip the next clip (blue outline) and program carries on; Take or Next then goes to it. The number is the "slot" local variable. The clip on air carries the red bar, the next clip a blue outline.',
 			localVariables: [
 				{
 					variableType: 'simple',
@@ -531,7 +576,7 @@ function cuePresets() {
 			],
 			elements: [
 				background(
-					expr(`${CURRENT} && ${PLAYING} ? ${hex(C.onairWash)} : ${IS_NEXT} ? ${hex(C.nextWash)} : ${hex(C.paper2)}`),
+					expr(`${CURRENT} && ${ON_AIR} ? ${hex(C.onairWash)} : ${IS_NEXT} ? ${hex(C.nextWash)} : ${hex(C.paper2)}`),
 				),
 				frame('nextOutline', 'Next outline', C.next, expr(`${IS_NEXT} && !${CURRENT}`)),
 				tally(expr(CURRENT)),
@@ -758,7 +803,7 @@ function playlistPresets() {
 			keywords: ['playlist', 'position', 'item', 'running order'],
 			elements: [
 				background(),
-				tally(expr(PLAYING)),
+				tally(expr(ON_AIR)),
 				text('playlist', 'Playlist name', nameOrDash('current_playlist_name', 'NO PLAYLIST'), {
 					y: 6,
 					height: 34,
@@ -931,6 +976,7 @@ module.exports = function UpdatePresets(self) {
 			id: 'transport',
 			name: 'Transport & DSK',
 			definitions: [
+				'take',
 				'toggle',
 				'play',
 				'pause',

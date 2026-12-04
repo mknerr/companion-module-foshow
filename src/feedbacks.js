@@ -13,6 +13,9 @@ const COLOR_WARN = combineRgb(255, 163, 50)
 const COLOR_INK = combineRgb(243, 243, 246)
 const COLOR_MARK = combineRgb(13, 13, 15)
 
+/** FoShow's isOnAir; builds from before it was reported only say whether a clip is playing. */
+const onAir = (status) => (status?.isOnAir ?? status?.isPlaying) === true
+
 module.exports = function UpdateFeedbacks(self) {
 	self.setFeedbackDefinitions({
 		isPlaying: {
@@ -22,6 +25,16 @@ module.exports = function UpdateFeedbacks(self) {
 			defaultStyle: { bgcolor: COLOR_ONAIR, color: COLOR_WHITE },
 			options: [],
 			callback: () => self.lastStatus?.isPlaying === true,
+		},
+
+		isOnAir: {
+			name: 'A clip is on air',
+			type: 'boolean',
+			description:
+				'True while program shows a clip, playing or paused on a frame; false while program is black and a clip is only cued. While on air, Cue chooses the next clip and Take takes it. Falls back to "Playback is running" with FoShow builds that do not report it.',
+			defaultStyle: { bgcolor: COLOR_ONAIR, color: COLOR_WHITE },
+			options: [],
+			callback: () => onAir(self.lastStatus),
 		},
 
 		isBlackedOut: {

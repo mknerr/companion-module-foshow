@@ -12,6 +12,7 @@
 module.exports = function UpdateActions(self) {
 	const clipChoices = self.getClipChoices()
 	const nameChoices = self.getClipNameChoices()
+	const idChoices = self.getClipIdChoices()
 	const playlistChoices = self.getPlaylistChoices()
 
 	self.setActionDefinitions({
@@ -19,6 +20,14 @@ module.exports = function UpdateActions(self) {
 			name: 'Play',
 			options: [],
 			callback: () => self.doAction((api) => api.play()),
+		},
+
+		take: {
+			name: 'Take',
+			description:
+				'Off air, play the cued clip. While a clip is on air, take the next clip with its own transition. Never pauses; FoShow ignores a take during a transition or a second take within half a second.',
+			options: [],
+			callback: () => self.doAction((api) => api.take()),
 		},
 
 		pause: {
@@ -81,6 +90,25 @@ module.exports = function UpdateActions(self) {
 				},
 			],
 			callback: (event) => self.doAction((api) => api.cueByName(String(event.options.name))),
+		},
+
+		cueById: {
+			name: 'Cue Clip by ID',
+			description:
+				'Off air, load the clip ready on black. While a clip is on air, make it the next clip without touching program.',
+			options: [
+				{
+					id: 'id',
+					type: 'dropdown',
+					label: 'Clip',
+					default: idChoices[0]?.id ?? '',
+					choices: idChoices,
+					allowCustom: true,
+					tooltip:
+						'Items from the current playlist, matched by their ID: survives reordering and renaming, but not removing and re-adding the clip, or another playlist. Custom values are treated as an item ID.',
+				},
+			],
+			callback: (event) => self.doAction((api) => api.cueById(String(event.options.id))),
 		},
 
 		cue: {

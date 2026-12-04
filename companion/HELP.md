@@ -16,31 +16,34 @@ The connection turns **green (OK)** once `/status` is read successfully; the Com
 
 ### Actions
 
-| Action                   | Notes                                                                                                                         |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Play / Pause / Toggle    | Transport control.                                                                                                            |
-| Stop                     | Stop and reset the current item to its start.                                                                                 |
-| Next / Previous          | Next cuts to the next clip: the one chosen with Cue while on air, else the following item. Previous cuts back one.            |
-| Jump to In / Out-point   | Seek to the current item's trimmed in- or out-point.                                                                          |
-| Cue Clip                 | Current playlist's items by position (synced by polling); custom values are a 0-based index. On air, sets the next clip.      |
-| Cue Clip by Name         | Matches the file name (case-insensitive, extension optional, unique prefix ok). Survives reordering.                          |
-| Seek (seconds)           | Jump to a position in the current item.                                                                                       |
-| Set Volume               | Master output volume, 0–100 %.                                                                                                |
-| Adjust Volume            | Raise or lower the volume by a step (negative lowers), held between 0 and 100. Made for rotary encoders and up/down keys.     |
-| Set Mute / Toggle Mute   | Master audio mute.                                                                                                            |
-| Fade to Black            | DSK fade out. Duration in seconds (default `1.0`).                                                                            |
-| Restore from Black       | Fade back in. Duration in seconds (default `0.5`).                                                                            |
-| Switch Playlist          | Dropdown of all playlists (kept in sync by polling). Custom values are a playlist UUID.                                       |
-| Switch Playlist by Name  | Text input; variables such as `$(internal:custom_show)` are resolved before sending. Case-insensitive, unique prefix ok.      |
-| Next / Previous Playlist | Step through the show's playlists. Does not wrap.                                                                             |
-| Playlist Loop            | Toggle / On / Off for the current playlist.                                                                                   |
-| Lockout                  | Toggle / On / Off. While locked FoShow refuses every transport, cue, audio and DSK command (keyboard included) with HTTP 423. |
+| Action                   | Notes                                                                                                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Take                     | Off air, plays the cued clip. While a clip is on air, takes the next clip with its own transition; never pauses. FoShow ignores a take during a transition or a second take within half a second. |
+| Play / Pause / Toggle    | Transport control. While a clip is on air, Play/Pause pauses it; use Take to go to the next clip.                                                                                                 |
+| Stop                     | Stop and reset the current item to its start.                                                                                                                                                     |
+| Next / Previous          | Next cuts to the next clip: the one chosen with Cue while on air, else the following item. Previous cuts back one.                                                                                |
+| Jump to In / Out-point   | Seek to the current item's trimmed in- or out-point.                                                                                                                                              |
+| Cue Clip                 | Current playlist's items by position (synced by polling); custom values are a 0-based index. On air, sets the next clip.                                                                          |
+| Cue Clip by Name         | Matches the file name (case-insensitive, extension optional, unique prefix ok). Survives reordering.                                                                                              |
+| Cue Clip by ID           | Current playlist's items, matched by item ID. Survives reordering and renaming; custom values are an item ID.                                                                                     |
+| Seek (seconds)           | Jump to a position in the current item.                                                                                                                                                           |
+| Set Volume               | Master output volume, 0–100 %.                                                                                                                                                                    |
+| Adjust Volume            | Raise or lower the volume by a step (negative lowers), held between 0 and 100. Made for rotary encoders and up/down keys.                                                                         |
+| Set Mute / Toggle Mute   | Master audio mute.                                                                                                                                                                                |
+| Fade to Black            | DSK fade out. Duration in seconds (default `1.0`).                                                                                                                                                |
+| Restore from Black       | Fade back in. Duration in seconds (default `0.5`).                                                                                                                                                |
+| Switch Playlist          | Dropdown of all playlists (kept in sync by polling). Custom values are a playlist UUID.                                                                                                           |
+| Switch Playlist by Name  | Text input; variables such as `$(internal:custom_show)` are resolved before sending. Case-insensitive, unique prefix ok.                                                                          |
+| Next / Previous Playlist | Step through the show's playlists. Does not wrap.                                                                                                                                                 |
+| Playlist Loop            | Toggle / On / Off for the current playlist.                                                                                                                                                       |
+| Lockout                  | Toggle / On / Off. While locked FoShow refuses every transport, cue, audio and DSK command (keyboard included) with HTTP 423.                                                                     |
 
 ### Feedbacks
 
 Use these to style buttons. All read from the most recent poll — they do not make extra requests.
 
 - **Playback is running** – red (on air) while playing.
+- **A clip is on air** – red while program shows a clip, playing or paused on a frame; off while program is black and a clip is only cued. While on air, Cue chooses the next clip and Take takes it.
 - **Output is faded to black** – amber while blacked out.
 - **Transition in progress** – amber during a crossfade.
 - **Ready to play** – green when a clip is cued and ready.
@@ -56,6 +59,7 @@ Use these to style buttons. All read from the most recent poll — they do not m
 | Variable                          | Meaning                                                                                        |
 | --------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `is_playing`                      | 1 while playing                                                                                |
+| `is_on_air`                       | 1 while a clip is on program, playing or paused                                                |
 | `is_blacked_out`                  | 1 while the DSK is faded to black                                                              |
 | `is_transitioning`                | 1 during a crossfade                                                                           |
 | `is_ready_to_play`                | 1 when a clip is cued and ready                                                                |
@@ -90,9 +94,9 @@ The presets need Companion 5.1. They are layered buttons in FoShow's own look: c
 
 **Countdowns**: **Clip countdown** (the clip name, time left and a progress bar), **Clip countdown ring** (for dials and the Stream Deck + display), **Elapsed and remaining**, **Playlist countdown** (time to the end of the playlist and the item number) and **Next up** (the next clip in a blue outline that flashes as the hand-off nears). The countdowns turn amber, then red and flashing, as time runs out. Change the thresholds on the button: they are its `warn` and `danger` local variables, in seconds.
 
-**Transport & DSK**: Play/Pause (the icon shows what a press will do; the key turns red on air), Play (green when a clip is cued and ready), Pause, Stop, **Stop (hold to confirm)** which stops only after a 0.6 s hold, Previous, Next (with the next clip's name), Fade to Black (amber while black), Restore from Black (dimmed until there is something to restore), and **Fade to Black / Restore** on one key.
+**Transport & DSK**: **Take** (a red key with the clip a press goes to: the next clip on air, the cued clip off air; dimmed when there is nothing to take), Play/Pause (the icon shows what a press will do; the key turns red while playing and reads PAUSED while a paused clip is still on air), Play (green when a clip is cued and ready), Pause, Stop, **Stop (hold to confirm)** which stops only after a 0.6 s hold, Previous, Next (with the next clip's name), Fade to Black (amber while black), Restore from Black (dimmed until there is something to restore), and **Fade to Black / Restore** on one key.
 
-**Cue clips**: one key per clip number, 1 to 16. Each shows its clip's name from the current playlist and cues it; the clip on air carries a red tally and the next clip a blue outline. The clip number is the `slot` local variable.
+**Cue clips**: one key per clip number, 1 to 16. Each shows its clip's name from the current playlist and cues it. Off air that loads the clip ready on black; while a clip is on air, it makes that clip the next one and program carries on, and Take or Next goes to it. The clip on air carries a red tally and the next clip a blue outline. The clip number is the `slot` local variable.
 
 **Audio**: a **Volume dial** for rotary encoders (turn to change the volume, press to mute; the ring shows the level, and a faster turn moves it further), Mute toggle, Volume down / up, and Volume 100 / 75 / 50 / 0 % (outlined while that level is set). The dial and the step keys keep their step in the `step` local variable.
 
@@ -100,7 +104,7 @@ The presets need Companion 5.1. They are layered buttons in FoShow's own look: c
 
 **Safety**: the **Lockout** toggle (amber while locked), and **Lockout (tap to lock, hold to unlock)**, which locks on a tap but needs a 1.5 s hold to unlock.
 
-Requires FoShow with the September 2026 API additions (`/cue/byName`, `/playlist/*`, `/lockout`); older builds answer 404 to those actions but everything else keeps working.
+Requires FoShow with the September 2026 API additions (`/cue/byName`, `/playlist/*`, `/lockout`); older builds answer 404 to those actions but everything else keeps working. Take, cueing the next clip while on air and the **A clip is on air** feedback need FoShow from December 2026; with older builds Take acts as Play, Cue stops and loads, and on air follows playback.
 
 ### Support
 

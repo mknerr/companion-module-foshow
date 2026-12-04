@@ -104,6 +104,7 @@ function buildVariableValues(status) {
 	if (!status) {
 		return {
 			is_playing: 0,
+			is_on_air: 0,
 			is_blacked_out: 0,
 			is_transitioning: 0,
 			is_muted: 0,
@@ -138,6 +139,8 @@ function buildVariableValues(status) {
 
 	return {
 		is_playing: status.isPlaying ? 1 : 0,
+		// Older FoShow builds don't report isOnAir; playing is the closest they say.
+		is_on_air: (status.isOnAir ?? status.isPlaying) ? 1 : 0,
 		is_blacked_out: status.isBlackedOut ? 1 : 0,
 		is_transitioning: status.isTransitioning ? 1 : 0,
 		is_muted: status.isMuted ? 1 : 0,
@@ -171,6 +174,7 @@ function buildVariableValues(status) {
 module.exports = function UpdateVariableDefinitions(self) {
 	self.setVariableDefinitions({
 		is_playing: { name: 'Playing (0/1)' },
+		is_on_air: { name: 'Clip on air, playing or paused (0/1)' },
 		is_blacked_out: { name: 'Blacked out (0/1)' },
 		is_transitioning: { name: 'Transitioning (0/1)' },
 		is_muted: { name: 'Muted (0/1)' },

@@ -17,6 +17,7 @@ const VOLUME_TARGET_MS = 1000
 /** Every feedback id — all of them read from lastStatus, so all re-evaluate per poll. */
 const ALL_FEEDBACKS = [
 	'isPlaying',
+	'isOnAir',
 	'isBlackedOut',
 	'isTransitioning',
 	'isMuted',
@@ -290,7 +291,9 @@ class FoShowInstance extends InstanceBase {
 
 	/** Stable signature of everything that drives dynamic dropdown choices. */
 	optionsSignature() {
-		const items = (this.lastStatus?.currentPlaylist?.items ?? []).map((i) => `${i.order}:${i.fileName}`).join('|')
+		const items = (this.lastStatus?.currentPlaylist?.items ?? [])
+			.map((i) => `${i.order}:${i.id}:${i.fileName}`)
+			.join('|')
 		const playlists = this.playlists.map((p) => `${p.id}:${p.name}`).join('|')
 		return `${items}##${playlists}`
 	}
@@ -311,6 +314,16 @@ class FoShowInstance extends InstanceBase {
 		const items = this.lastStatus?.currentPlaylist?.items ?? []
 		if (!items.length) return [{ id: '', label: '(no clips loaded)' }]
 		return items.map((i) => ({ id: i.fileName, label: i.fileName }))
+	}
+
+	/** Clip choices keyed by item ID, for Cue Clip by ID. */
+	getClipIdChoices() {
+		const items = this.lastStatus?.currentPlaylist?.items ?? []
+		if (!items.length) return [{ id: '', label: '(no clips loaded)' }]
+		return items.map((i) => ({
+			id: i.id,
+			label: `${String(i.order + 1).padStart(2, '0')} — ${i.fileName}`,
+		}))
 	}
 
 	getPlaylistChoices() {

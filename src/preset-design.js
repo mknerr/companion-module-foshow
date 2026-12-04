@@ -54,6 +54,8 @@ const v = (name) => `$(FoShow:${name})`
 const local = (name) => `$(local:${name})`
 
 const PLAYING = `${v('is_playing')} == 1`
+/** A clip is on program, playing or paused on a frame. */
+const ON_AIR = `${v('is_on_air')} == 1`
 
 // --- Elements ---------------------------------------------------------------
 
@@ -380,6 +382,7 @@ module.exports = {
 	v,
 	local,
 	PLAYING,
+	ON_AIR,
 	background,
 	tally,
 	frame,

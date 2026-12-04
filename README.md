@@ -8,17 +8,17 @@ state back into Companion variables and button feedbacks.
 
 ## Features
 
-- **Transport:** Play, Pause, Play/Pause toggle, Stop, Next, Previous, Jump to In/Out-point, Seek.
+- **Transport:** Take, Play, Pause, Play/Pause toggle, Stop, Next, Previous, Jump to In/Out-point, Seek. Take plays the cued clip off air and, while a clip is on air, takes the next clip with its own transition.
 - **Cueing:** Cue any clip from a dropdown that stays in sync with the current playlist.
 - **Playlists:** Switch between playlists from a dropdown of everything FoShow knows about, by name, or step Next/Previous; toggle loop.
-- **Reorder-proof cueing:** Cue Clip by Name matches on file name so buttons survive playlist edits.
+- **Reorder-proof cueing:** Cue Clip by Name matches on file name and Cue Clip by ID on the item's ID, so buttons survive playlist edits.
 - **Countdowns:** clip and playlist clocks with progress gauges that turn amber, then red and flashing, as time runs out; thresholds are local variables on each button.
 - **Lockout:** engage FoShow's lockout mode from a button; feedback lights amber while it is on.
 - **Audio:** Set volume (0–100 %), step it up or down, set or toggle mute. A volume dial preset for rotary encoders (Stream Deck +) that keeps up with a fast turn.
 - **DSK:** Fade to Black / Restore from Black with configurable durations.
-- **Live feedbacks:** playing, blacked-out, transitioning, ready-to-play, muted, on-air clip, loaded playlist.
+- **Live feedbacks:** playing, on air, blacked-out, transitioning, ready-to-play, muted, on-air clip, loaded playlist.
 - **Variables:** clip name, playlist name, timers (`m:ss` / `h:mm:ss`), volume, mute state, lockout, next clip, and more.
-- **Preset pack** in FoShow's control-room look, so a fresh install has useful buttons immediately: countdowns, a cue grid that marks the clip on air and the next one, hold-to-confirm Stop and Unlock, and a combined Fade to Black / Restore.
+- **Preset pack** in FoShow's control-room look, so a fresh install has useful buttons immediately: a red Take key, countdowns, a cue grid that marks the clip on air and the next one, hold-to-confirm Stop and Unlock, and a combined Fade to Black / Restore.
 - **Bonjour auto-discovery** of `_foshow._tcp` instances on the LAN (optional).
 
 ## Setup
@@ -44,6 +44,7 @@ See [companion/HELP.md](./companion/HELP.md) for the full reference.
 
 | Action                  | Options                    | Description                                   |
 | ----------------------- | -------------------------- | --------------------------------------------- |
+| Take                    | —                          | Play the cued clip; on air, take the next one |
 | Play                    | —                          | Start playback                                |
 | Pause                   | —                          | Pause playback                                |
 | Play/Pause Toggle       | —                          | Toggle between play and pause                 |
@@ -66,6 +67,7 @@ See [companion/HELP.md](./companion/HELP.md) for the full reference.
 | Previous Playlist       | —                          | Step to the previous playlist (no wrap)       |
 | Playlist Loop           | Toggle / On / Off          | Set the current playlist's loop flag          |
 | Cue Clip by Name        | Clip (dropdown, custom ok) | Cue by file name; survives reordering         |
+| Cue Clip by ID          | Clip (dropdown, custom ok) | Cue by item ID; survives reordering, renaming |
 | Lockout                 | Toggle / On / Off          | FoShow refuses all playback commands while on |
 
 ## Feedbacks
@@ -73,6 +75,7 @@ See [companion/HELP.md](./companion/HELP.md) for the full reference.
 | Feedback                 | Description                                                         |
 | ------------------------ | ------------------------------------------------------------------- |
 | Playback is running      | True while FoShow is playing                                        |
+| A clip is on air         | True while program shows a clip, playing or paused                  |
 | Output is faded to black | True while the DSK overlay is active                                |
 | Transition in progress   | True during a crossfade                                             |
 | Ready to play            | True when a clip is cued and ready                                  |
@@ -88,6 +91,7 @@ See [companion/HELP.md](./companion/HELP.md) for the full reference.
 | Variable                                    | Type    | Description                                                          |
 | ------------------------------------------- | ------- | -------------------------------------------------------------------- |
 | `$(FoShow:is_playing)`                      | 0/1     | Playback running                                                     |
+| `$(FoShow:is_on_air)`                       | 0/1     | A clip is on program, playing or paused                              |
 | `$(FoShow:is_blacked_out)`                  | 0/1     | DSK overlay active                                                   |
 | `$(FoShow:is_transitioning)`                | 0/1     | Transition in progress                                               |
 | `$(FoShow:is_ready_to_play)`                | 0/1     | Clip cued and ready                                                  |
