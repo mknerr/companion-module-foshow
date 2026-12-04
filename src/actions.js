@@ -35,6 +35,7 @@ module.exports = function UpdateActions(self) {
 
 		next: {
 			name: 'Next item',
+			description: 'Cut to the next clip: the one chosen with Cue while on air, or else the following item.',
 			options: [],
 			callback: () => self.doAction((api) => api.next()),
 		},
@@ -65,6 +66,8 @@ module.exports = function UpdateActions(self) {
 
 		cueByName: {
 			name: 'Cue Clip by Name',
+			description:
+				'Off air, load the clip ready on black. While a clip is on air, make it the next clip without touching program.',
 			options: [
 				{
 					id: 'name',
@@ -82,6 +85,8 @@ module.exports = function UpdateActions(self) {
 
 		cue: {
 			name: 'Cue Clip',
+			description:
+				'Off air, load the clip ready on black. While a clip is on air, make it the next clip without touching program.',
 			options: [
 				{
 					id: 'index',

@@ -120,7 +120,7 @@ class FoShowApi {
 		return this.request('/play', { method: 'POST' })
 	}
 
-	/** POST /take — alias for play. */
+	/** POST /take — off air, plays the cued clip; on air, takes the next clip with its own transition. */
 	take() {
 		return this.request('/take', { method: 'POST' })
 	}

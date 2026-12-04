@@ -48,11 +48,11 @@ See [companion/HELP.md](./companion/HELP.md) for the full reference.
 | Pause                   | —                          | Pause playback                                |
 | Play/Pause Toggle       | —                          | Toggle between play and pause                 |
 | Stop                    | —                          | Stop and reset to beginning                   |
-| Next item               | —                          | Jump to the next item in the playlist         |
+| Next item               | —                          | Cut to the next clip (chosen, else following) |
 | Previous item           | —                          | Jump to the previous item                     |
 | Jump to In-point        | —                          | Seek to the current item's in-point           |
 | Jump to Out-point       | —                          | Seek to the current item's out-point          |
-| Cue Clip                | Clip (dropdown)            | Load a specific clip by position              |
+| Cue Clip                | Clip (dropdown)            | Load a clip by position; on air, set as next  |
 | Seek                    | Position (seconds)         | Seek to an absolute time                      |
 | Set Volume              | Volume 0–100 %             | Set master output volume                      |
 | Adjust Volume           | Step (−100 to 100)         | Raise or lower the volume by a step           |

@@ -20,9 +20,9 @@ The connection turns **green (OK)** once `/status` is read successfully; the Com
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | Play / Pause / Toggle    | Transport control.                                                                                                            |
 | Stop                     | Stop and reset the current item to its start.                                                                                 |
-| Next / Previous          | Move between playlist items.                                                                                                  |
+| Next / Previous          | Next cuts to the next clip: the one chosen with Cue while on air, else the following item. Previous cuts back one.            |
 | Jump to In / Out-point   | Seek to the current item's trimmed in- or out-point.                                                                          |
-| Cue Clip                 | Dropdown of the current playlist's items by position (kept in sync by polling). Custom values are a 0-based index.            |
+| Cue Clip                 | Current playlist's items by position (synced by polling); custom values are a 0-based index. On air, sets the next clip.      |
 | Cue Clip by Name         | Matches the file name (case-insensitive, extension optional, unique prefix ok). Survives reordering.                          |
 | Seek (seconds)           | Jump to a position in the current item.                                                                                       |
 | Set Volume               | Master output volume, 0–100 %.                                                                                                |
